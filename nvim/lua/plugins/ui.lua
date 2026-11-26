@@ -1,0 +1,226 @@
+return {
+  -- Colorscheme: Catppuccin Mocha
+  {
+    "catppuccin/nvim",
+    name = "catppuccin",
+    priority = 1000,
+    opts = {
+      flavour = "mocha",
+      transparent_background = false,
+      term_colors = true,
+      integrations = {
+        blink_cmp = true,
+        dap = true,
+        dap_ui = true,
+        diffview = true,
+        gitsigns = true,
+        mason = true,
+        mini = { enabled = true },
+        native_lsp = {
+          enabled = true,
+          underlines = {
+            errors = { "undercurl" },
+            hints = { "undercurl" },
+            warnings = { "undercurl" },
+            information = { "undercurl" },
+          },
+        },
+        neotest = true,
+        neotree = true,
+        snacks = true,
+        telescope = { enabled = true },
+        treesitter = true,
+        which_key = true,
+      },
+    },
+    config = function(_, opts)
+      require("catppuccin").setup(opts)
+      vim.cmd.colorscheme("catppuccin")
+    end,
+  },
+
+  -- Lightweight icon provider (mocks nvim-web-devicons for all plugins)
+  {
+    "echasnovski/mini.icons",
+    lazy = true,
+    opts = {},
+    init = function()
+      package.preload["nvim-web-devicons"] = function()
+        require("mini.icons").mock_nvim_web_devicons()
+        return package.loaded["nvim-web-devicons"]
+      end
+    end,
+  },
+
+  -- Snacks.nvim: dashboard, notifications, indent guides, terminal, lazygit, bufdelete
+  {
+    "folke/snacks.nvim",
+    priority = 1000,
+    lazy = false,
+    opts = {
+      bigfile = { enabled = true },
+      bufdelete = { enabled = true },
+      dashboard = {
+        enabled = true,
+        preset = {
+          header = [[
+ ███╗   ██╗███████╗ ██████╗ ██╗   ██╗██╗███╗   ███╗    ██╗██████╗ ███████╗
+ ████╗  ██║██╔════╝██╔═══██╗██║   ██║██║████╗ ████║    ██║██╔══██╗██╔════╝
+ ██╔██╗ ██║█████╗  ██║   ██║██║   ██║██║██╔████╔██║    ██║██║  ██║█████╗  
+ ██║╚██╗██║██╔══╝  ██║   ██║╚██╗ ██╔╝██║██║╚██╔╝██║    ██║██║  ██║██╔══╝  
+ ██║ ╚████║███████╗╚██████╔╝ ╚████╔╝ ██║██║ ╚═╝ ██║    ██║██████╔╝███████╗
+ ╚═╝  ╚═══╝╚══════╝ ╚═════╝   ╚═══╝  ╚═╝╚═╝     ╚═╝    ╚═╝╚═════╝ ╚══════╝]],
+          keys = {
+            { icon = " ", key = "f", desc = "Find File", action = ":Telescope find_files" },
+            { icon = " ", key = "n", desc = "New File", action = ":ene | startinsert" },
+            { icon = " ", key = "g", desc = "Find Text", action = ":Telescope live_grep" },
+            { icon = " ", key = "r", desc = "Recent Files", action = ":Telescope oldfiles" },
+            { icon = "󰒲 ", key = "l", desc = "Lazy Plugins", action = ":Lazy" },
+            { icon = "󰏖 ", key = "m", desc = "Mason Tools", action = ":Mason" },
+            { icon = " ", key = "q", desc = "Quit", action = ":qa" },
+          },
+        },
+        sections = {
+          { section = "header" },
+          { section = "keys", gap = 1, padding = 1 },
+          { icon = " ", title = "Recent Files", section = "recent_files", indent = 2, padding = 1 },
+          { section = "startup" },
+        },
+      },
+      indent = { enabled = true },
+      input = { enabled = true },
+      lazygit = { enabled = true },
+      notifier = { enabled = true, timeout = 3000 },
+      quickfile = { enabled = true },
+      statuscolumn = { enabled = true },
+      terminal = { enabled = true },
+      words = { enabled = true },
+    },
+    keys = {
+      {
+        "<C-/>",
+        function()
+          Snacks.terminal()
+        end,
+        desc = "Toggle terminal",
+        mode = { "n", "t" },
+      },
+      {
+        "<leader>un",
+        function()
+          Snacks.notifier.show_history()
+        end,
+        desc = "Notification history",
+      },
+      {
+        "<leader>uN",
+        function()
+          Snacks.notifier.hide()
+        end,
+        desc = "Dismiss notifications",
+      },
+      {
+        "]]",
+        function()
+          Snacks.words.jump(vim.v.count1)
+        end,
+        desc = "Next LSP reference",
+      },
+      {
+        "[[",
+        function()
+          Snacks.words.jump(-vim.v.count1)
+        end,
+        desc = "Previous LSP reference",
+      },
+    },
+  },
+
+  -- Statusline
+  {
+    "nvim-lualine/lualine.nvim",
+    event = "VeryLazy",
+    dependencies = { "echasnovski/mini.icons" },
+    opts = function()
+      local function lsp_clients()
+        local clients = vim.lsp.get_clients({ bufnr = 0 })
+        if #clients == 0 then
+          return ""
+        end
+        local names = {}
+        for _, client in ipairs(clients) do
+          table.insert(names, client.name)
+        end
+        return " " .. table.concat(names, ", ")
+      end
+
+      return {
+        options = {
+          theme = "catppuccin",
+          globalstatus = true,
+          component_separators = { left = "│", right = "│" },
+          section_separators = { left = "", right = "" },
+          disabled_filetypes = { statusline = { "snacks_dashboard" } },
+        },
+        sections = {
+          lualine_a = { "mode" },
+          lualine_b = { "branch", "diff", "diagnostics" },
+          lualine_c = { { "filename", path = 1 } },
+          lualine_x = { lsp_clients, "encoding", "filetype" },
+          lualine_y = { "progress" },
+          lualine_z = { "location" },
+        },
+      }
+    end,
+  },
+
+  -- IDE-style buffer tabs
+  {
+    "akinsho/bufferline.nvim",
+    version = "*",
+    event = "VeryLazy",
+    dependencies = { "echasnovski/mini.icons" },
+    keys = {
+      { "<leader>bp", "<cmd>BufferLineTogglePin<CR>", desc = "Pin/unpin buffer" },
+      { "<leader>bP", "<cmd>BufferLineGroupClose ungrouped<CR>", desc = "Close unpinned buffers" },
+      { "<leader>bl", "<cmd>BufferLineCloseRight<CR>", desc = "Close buffers to the right" },
+      { "<leader>bh", "<cmd>BufferLineCloseLeft<CR>", desc = "Close buffers to the left" },
+    },
+    opts = {
+      options = {
+        diagnostics = "nvim_lsp",
+        always_show_bufferline = false,
+        offsets = {
+          {
+            filetype = "neo-tree",
+            text = "Explorer",
+            highlight = "Directory",
+            text_align = "left",
+            separator = true,
+          },
+        },
+      },
+    },
+  },
+
+  -- Keymap discovery popup
+  {
+    "folke/which-key.nvim",
+    event = "VeryLazy",
+    opts = {
+      preset = "modern",
+      spec = {
+        { "<leader>b", group = "Buffer" },
+        { "<leader>c", group = "Code / LSP" },
+        { "<leader>d", group = "Debug (DAP)" },
+        { "<leader>f", group = "Find / Search" },
+        { "<leader>g", group = "Git" },
+        { "<leader>gh", group = "Git Hunks" },
+        { "<leader>s", group = "Splits" },
+        { "<leader>t", group = "Test (Neotest)" },
+        { "<leader>u", group = "UI / Toggle" },
+        { "<leader>x", group = "Diagnostics / Trouble" },
+      },
+    },
+  },
+}

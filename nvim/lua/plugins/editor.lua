@@ -1,0 +1,164 @@
+return {
+  -- IDE Sidebar File Explorer
+  {
+    "nvim-neo-tree/neo-tree.nvim",
+    branch = "v3.x",
+    cmd = "Neotree",
+    dependencies = {
+      "nvim-lua/plenary.nvim",
+      "MunifTanjim/nui.nvim",
+      "echasnovski/mini.icons",
+    },
+    keys = {
+      { "<leader>e", "<cmd>Neotree toggle reveal<CR>", desc = "Toggle file explorer" },
+      { "<leader>E", "<cmd>Neotree focus<CR>", desc = "Focus file explorer" },
+    },
+    opts = {
+      close_if_last_window = true,
+      popup_border_style = "rounded",
+      filesystem = {
+        bind_to_cwd = true,
+        follow_current_file = { enabled = true },
+        hijack_netrw_behavior = "open_default",
+        use_libuv_file_watcher = true,
+        filtered_items = {
+          visible = false,
+          hide_dotfiles = false,
+          hide_gitignored = false,
+          never_show = { ".git", ".DS_Store" },
+        },
+      },
+      window = {
+        width = 34,
+        mappings = {
+          ["<space>"] = "none",
+          ["l"] = "open",
+          ["h"] = "close_node",
+        },
+      },
+    },
+  },
+
+  -- Fuzzy Finder (Files, Grep, Symbols, Buffers)
+  {
+    "nvim-telescope/telescope.nvim",
+    cmd = "Telescope",
+    dependencies = {
+      "nvim-lua/plenary.nvim",
+      {
+        "nvim-telescope/telescope-fzf-native.nvim",
+        build = "make",
+        cond = function()
+          return vim.fn.executable("make") == 1
+        end,
+      },
+    },
+    keys = {
+      { "<leader><space>", "<cmd>Telescope find_files<CR>", desc = "Find files" },
+      { "<leader>ff", "<cmd>Telescope find_files<CR>", desc = "Find files" },
+      { "<leader>fg", "<cmd>Telescope live_grep<CR>", desc = "Live grep (ripgrep)" },
+      { "<leader>fw", "<cmd>Telescope grep_string<CR>", desc = "Grep word under cursor" },
+      { "<leader>fb", "<cmd>Telescope buffers<CR>", desc = "Find open buffers" },
+      { "<leader>fr", "<cmd>Telescope oldfiles<CR>", desc = "Recent files" },
+      { "<leader>fh", "<cmd>Telescope help_tags<CR>", desc = "Search help" },
+      { "<leader>fk", "<cmd>Telescope keymaps<CR>", desc = "Search keymaps" },
+      { "<leader>fd", "<cmd>Telescope diagnostics<CR>", desc = "Search diagnostics" },
+      { "<leader>fs", "<cmd>Telescope lsp_document_symbols<CR>", desc = "Document symbols" },
+      { "<leader>fS", "<cmd>Telescope lsp_dynamic_workspace_symbols<CR>", desc = "Workspace symbols" },
+      { "<leader>f/", "<cmd>Telescope current_buffer_fuzzy_find<CR>", desc = "Search in current buffer" },
+    },
+    opts = {
+      defaults = {
+        prompt_prefix = "  ",
+        selection_caret = "❯ ",
+        path_display = { "smart" },
+        file_ignore_patterns = { "node_modules/", "%.git/", ".venv/", "__pycache__/" },
+        layout_config = {
+          horizontal = { preview_width = 0.55 },
+        },
+      },
+      pickers = {
+        find_files = {
+          hidden = true,
+        },
+      },
+    },
+    config = function(_, opts)
+      local telescope = require("telescope")
+      telescope.setup(opts)
+      pcall(telescope.load_extension, "fzf")
+    end,
+  },
+
+  -- Diagnostics, Symbols & Quickfix Panel
+  {
+    "folke/trouble.nvim",
+    cmd = "Trouble",
+    opts = {},
+    keys = {
+      { "<leader>xx", "<cmd>Trouble diagnostics toggle<CR>", desc = "Workspace diagnostics (Trouble)" },
+      { "<leader>xX", "<cmd>Trouble diagnostics toggle filter.buf=0<CR>", desc = "Buffer diagnostics (Trouble)" },
+      { "<leader>cs", "<cmd>Trouble symbols toggle focus=false<CR>", desc = "Symbols outline (Trouble)" },
+      { "<leader>xq", "<cmd>Trouble qflist toggle<CR>", desc = "Quickfix list (Trouble)" },
+    },
+  },
+
+  -- Highlight and search TODO / FIXME / NOTE comments
+  {
+    "folke/todo-comments.nvim",
+    event = { "BufReadPost", "BufNewFile" },
+    dependencies = { "nvim-lua/plenary.nvim" },
+    opts = {},
+    keys = {
+      {
+        "]t",
+        function()
+          require("todo-comments").jump_next()
+        end,
+        desc = "Next TODO comment",
+      },
+      {
+        "[t",
+        function()
+          require("todo-comments").jump_prev()
+        end,
+        desc = "Previous TODO comment",
+      },
+      { "<leader>xt", "<cmd>Trouble todo toggle<CR>", desc = "TODOs (Trouble)" },
+      { "<leader>ft", "<cmd>TodoTelescope<CR>", desc = "Find TODOs" },
+    },
+  },
+
+  -- Auto-close brackets & quotes
+  {
+    "windwp/nvim-autopairs",
+    event = "InsertEnter",
+    opts = {
+      check_ts = true,
+    },
+  },
+
+  -- Surround text objects (gsa / gsd / gsr)
+  {
+    "echasnovski/mini.surround",
+    event = { "BufReadPost", "BufNewFile" },
+    opts = {
+      mappings = {
+        add = "gsa",
+        delete = "gsd",
+        find = "gsf",
+        find_left = "gsF",
+        highlight = "gsh",
+        replace = "gsr",
+        update_n_lines = "gsn",
+      },
+    },
+  },
+
+  -- Treesitter-aware comments enhancing Neovim's built-in gc/gcc
+  {
+    "folke/ts-comments.nvim",
+    event = { "BufReadPost", "BufNewFile" },
+    opts = {},
+  },
+}

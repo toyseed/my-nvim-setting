@@ -1,0 +1,18 @@
+# macOS metadata
+.DS_Store
+.AppleDouble
+.LSOverride
+
+# Editor temporary / backup files
+*.swp
+*.swo
+*~
+.nvim.lua
+.exrc
+
+# Local logs / scratch / language server caches
+*.log
+tmp/
+.ruby-lsp/
+
+# Keep nvim/lazy-lock.json tracked for reproducible plugin versions!
