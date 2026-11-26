@@ -3,7 +3,7 @@
 macOS 환경에서 개발자용 IDE로 사용하기 위한 **재실행 가능하고 다른 Mac에서도 그대로 재현 가능한** 모듈형 Neovim 설정 저장소입니다.
 
 - **대상 OS**: macOS (Homebrew + `Brewfile`)
-- **지원 언어 스택**: TypeScript / JavaScript / Web (HTML, CSS, JSON, Tailwind), Python, Ruby (+ Lua, YAML, Markdown)
+- **지원 언어 스택**: TypeScript / JavaScript / React / Vue / Web (HTML, CSS, JSON, Tailwind), Python, Ruby (+ Lua, YAML, Markdown)
 - **플러그인 아키텍처**: `lazy.nvim` 기반 직접 구성 모듈형 (`nvim/lazy-lock.json`으로 플러그인 커밋 고정)
 - **검증 환경**: Neovim `0.12.x` (`vim.lsp.config` / `vim.lsp.enable` 네이티브 API 기반)
 
@@ -97,7 +97,7 @@ cd ~/Developer/Settings/nvim
 
 | 언어 / 스택 | LSP | 포매터 (`conform.nvim`) | 린터 | 디버거 (`nvim-dap`) | 테스트 (`neotest`) |
 |---|---|---|---|---|---|
-| **TS / JS / Web** | `vtsls`, `html`, `cssls`, `jsonls`, `tailwindcss`, `eslint` | `prettierd` / `prettier` | `eslint` LSP | `js-debug-adapter` | `vitest`, `jest` |
+| **TS / JS / React / Vue / Web** | `vtsls`, `vue_ls`, `html`, `cssls`, `jsonls`, `tailwindcss`, `eslint` | `prettierd` / `prettier` | `eslint` LSP | `js-debug-adapter` | `vitest`, `jest` |
 | **Python** | `basedpyright`, `ruff` | `ruff_organize_imports`, `ruff_format` | `ruff` LSP | `debugpy` | `pytest` |
 | **Ruby** | `ruby_lsp` | `rubocop` | `rubocop` | `rdbg` | `rspec`, `minitest` |
 | **Lua / Docs** | `lua_ls`, `marksman` | `stylua` | — | — | — |

@@ -42,8 +42,9 @@ return {
     opts = function()
       return {
         ensure_installed = {
-          -- TypeScript / JavaScript / Web LSPs
+          -- TypeScript / JavaScript / Web / Vue LSPs
           "vtsls",
+          "vue_ls",
           "html",
           "cssls",
           "jsonls",
@@ -114,9 +115,28 @@ return {
         capabilities = capabilities,
       })
 
-      -- TypeScript / JavaScript
+      -- TypeScript / JavaScript / React / Vue (hybrid mode via @vue/typescript-plugin + vue_ls)
+      local vue_language_server_path = vim.fn.stdpath("data")
+        .. "/mason/packages/vue-language-server/node_modules/@vue/language-server"
+      local vtsls_global_plugins = {}
+      if vim.uv.fs_stat(vue_language_server_path) then
+        table.insert(vtsls_global_plugins, {
+          name = "@vue/typescript-plugin",
+          location = vue_language_server_path,
+          languages = { "vue" },
+          configNamespace = "typescript",
+          enableForWorkspaceTypeScriptVersions = true,
+        })
+      end
+
       vim.lsp.config("vtsls", {
+        filetypes = { "typescript", "javascript", "javascriptreact", "typescriptreact", "vue" },
         settings = {
+          vtsls = {
+            tsserver = {
+              globalPlugins = vtsls_global_plugins,
+            },
+          },
           typescript = {
             inlayHints = {
               parameterNames = { enabled = "literals" },
