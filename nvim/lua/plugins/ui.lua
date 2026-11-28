@@ -156,7 +156,7 @@ return {
 
       return {
         options = {
-          theme = "catppuccin",
+          theme = "catppuccin-nvim",
           globalstatus = true,
           component_separators = { left = "│", right = "│" },
           section_separators = { left = "", right = "" },
