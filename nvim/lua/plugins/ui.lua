@@ -1,11 +1,16 @@
 return {
-  -- Colorscheme: Catppuccin Mocha
+  -- Colorscheme: Catppuccin (default: Latte light, toggleable via <leader>ub)
   {
     "catppuccin/nvim",
     name = "catppuccin",
+    lazy = false,
     priority = 1000,
     opts = {
-      flavour = "mocha",
+      flavour = "auto",
+      background = {
+        light = "latte",
+        dark = "mocha",
+      },
       transparent_background = false,
       term_colors = true,
       integrations = {
@@ -33,7 +38,20 @@ return {
         which_key = true,
       },
     },
+    keys = {
+      {
+        "<leader>ub",
+        function()
+          vim.opt.background = vim.o.background == "light" and "dark" or "light"
+          vim.cmd.colorscheme("catppuccin")
+          local label = vim.o.background == "light" and "Catppuccin Latte (light)" or "Catppuccin Mocha (dark)"
+          vim.notify("Theme: " .. label, vim.log.levels.INFO)
+        end,
+        desc = "Toggle light/dark theme",
+      },
+    },
     config = function(_, opts)
+      vim.opt.background = "light"
       require("catppuccin").setup(opts)
       vim.cmd.colorscheme("catppuccin")
     end,

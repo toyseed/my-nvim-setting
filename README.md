@@ -1,21 +1,23 @@
 # Neovim IDE Setup (macOS)
 
-macOS 환경에서 개발자용 IDE로 사용하기 위한 **재실행 가능하고 다른 Mac에서도 그대로 재현 가능한** 모듈형 Neovim 설정 저장소입니다.
+**English** | [한국어](README.ko.md)
 
-- **대상 OS**: macOS (Homebrew + `Brewfile`)
-- **지원 언어 스택**: TypeScript / JavaScript / React / Vue / Web (HTML, CSS, JSON, Tailwind), Python, Ruby (+ Lua, YAML, Markdown)
-- **플러그인 아키텍처**: `lazy.nvim` 기반 직접 구성 모듈형 (`nvim/lazy-lock.json`으로 플러그인 커밋 고정)
-- **검증 환경**: Neovim `0.12.x` (`vim.lsp.config` / `vim.lsp.enable` 네이티브 API 기반)
+A **re-runnable, reproducible** modular Neovim IDE configuration repository designed for macOS development environments.
+
+- **Target OS**: macOS (Homebrew + `Brewfile`)
+- **Supported Language Stacks**: TypeScript / JavaScript / React / Vue / Web (HTML, CSS, JSON, Tailwind), Python, Ruby (+ Lua, YAML, Markdown)
+- **Plugin Architecture**: Custom modular setup powered by `lazy.nvim` (plugin commits pinned via `nvim/lazy-lock.json`)
+- **Verified Environment**: Neovim `0.12.x` (built on the native `vim.lsp.config` / `vim.lsp.enable` API)
 
 ---
 
-## 빠른 시작 (새 Mac에서 그대로 재현하기)
+## Quick Start (Reproduce on a New Mac)
 
-### 1. 사전 준비
-- [Homebrew](https://brew.sh/) 설치
-- 개발 언어 런타임 설치 (필요한 스택에 따라 `node`/`npm`, `python3`, `ruby` — `nvm`, `pyenv`/`uv`, `rbenv`/`mise` 등 권장)
+### 1. Prerequisites
+- Install [Homebrew](https://brew.sh/)
+- Install the language runtimes you need (`node`/`npm`, `python3`, `ruby` — version managers like `nvm`, `pyenv`/`uv`, `rbenv`/`mise` are recommended)
 
-### 2. 저장소 복제 및 설치 스크립트 실행
+### 2. Clone the Repository and Run the Installer
 
 ```bash
 git clone https://github.com/toyseed/my-nvim-setting.git ~/Developer/Settings/nvim
@@ -23,62 +25,63 @@ cd ~/Developer/Settings/nvim
 ./install.sh
 ```
 
-`./install.sh`는 **멱등성(idempotent)**을 보장하므로 몇 번을 다시 실행해도 안전합니다.
-1. `Brewfile` 기반으로 누락된 CLI 도구(`neovim`, `git`, `ripgrep`, `fd`, `fzf`, `lazygit`, `tree-sitter-cli`) 및 `JetBrainsMono Nerd Font` 설치
-2. 기존 `~/.config/nvim`이 있으면 `~/.config/nvim.backup.<타임스탬프>`로 안전 백업 후 `~/.config/nvim -> <현재폴더>/nvim` 심볼릭 링크 연결
-3. `nvim/lazy-lock.json`을 기준으로 동일한 플러그인 버전 복원(`Lazy! restore`) 및 Mason 도구 자동 설치
-4. `./scripts/doctor.sh`로 설치 상태 및 Neovim 헤드리스 기동 오류 검증
+`./install.sh` is **idempotent**, so it is safe to run multiple times:
+1. Installs missing CLI tools (`neovim`, `git`, `ripgrep`, `fd`, `fzf`, `lazygit`, `tree-sitter-cli`) and `JetBrainsMono Nerd Font` from `Brewfile`.
+2. Safely backs up any existing `~/.config/nvim` to `~/.config/nvim.backup.<timestamp>` and symlinks `~/.config/nvim -> <repo>/nvim`.
+3. Restores exact pinned plugin versions from `nvim/lazy-lock.json` (`Lazy! restore`) and installs Mason tools and Treesitter parsers headlessly.
+4. Runs `./scripts/doctor.sh` to verify the environment, symlinks, CLI dependencies, and zero-error headless Neovim startup.
 
-### 3. 터미널 폰트 설정
-아이콘과 상태바 기호가 깨지지 않도록 사용 중인 터미널(iTerm2, Ghostty, Warp, Kitty, Terminal.app 등)의 폰트를 **`JetBrainsMono Nerd Font`**로 지정한 뒤 `nvim`을 실행하세요.
+### 3. Configure Your Terminal Font
+Set your terminal emulator's font (iTerm2, Ghostty, Warp, Kitty, Terminal.app, etc.) to **`JetBrainsMono Nerd Font`** so file icons and statusline glyphs render properly, then launch `nvim`.
 
 ---
 
-## 설치 스크립트 옵션 및 유지보수
+## Installer Options & Maintenance
 
 ```bash
-# 전체 설치 / 재현 (기본값)
+# Full install / reproduction (default)
 ./install.sh
 
-# Homebrew 단계를 건너뛰고 심볼릭 링크 + 플러그인 동기화만 실행
+# Skip Homebrew and run only symlink + plugin/tool sync
 ./install.sh --skip-brew
 
-# 심볼릭 링크만 연결하고 플러그인 동기화 건너뛰기
+# Create the symlink only and skip plugin/tool sync
 ./install.sh --skip-brew --skip-sync
 
-# 플러그인을 최신 버전으로 업데이트하고 nvim/lazy-lock.json 갱신
+# Update plugins to the latest versions and refresh nvim/lazy-lock.json
 ./install.sh --update
 
-# 환경·심볼릭 링크·CLI 도구·Neovim 기동 상태만 점검
+# Run diagnostics only (symlinks, CLI tools, runtimes, Neovim startup)
 ./scripts/doctor.sh
 ```
 
-> **다른 컴퓨터와 설정 동기화하기**
-> 1. 설정을 수정하거나 `./install.sh --update`로 플러그인을 업데이트합니다.
-> 2. 변경된 파일과 **`nvim/lazy-lock.json`**을 함께 Git 커밋·푸시합니다.
-> 3. 다른 Mac에서 `git pull && ./install.sh`를 실행하면 동일한 설정과 플러그인 버전이 그대로 재현됩니다.
+> **Syncing Across Machines**
+> 1. Edit your configuration or run `./install.sh --update` to update plugins.
+> 2. Commit and push your changes together with **`nvim/lazy-lock.json`**.
+> 3. On another Mac, run `git pull && ./install.sh` to reproduce the exact same configuration and plugin versions.
 
 ---
 
-## 디렉터리 구조
+## Directory Structure
 
 ```text
 .
-├── README.md                  # 설치·재현 가이드 및 단축키 문서
-├── Brewfile                   # macOS 필수 CLI 도구 및 Nerd Font 선언
-├── install.sh                 # 멱등성 보장 원클릭 설치/재설치 스크립트
+├── README.md                  # Installation, reproducibility guide, and keymap reference (English)
+├── README.ko.md               # Installation, reproducibility guide, and keymap reference (Korean)
+├── Brewfile                   # Required macOS CLI tools and Nerd Font declarations
+├── install.sh                 # Idempotent one-click install/reinstall script
 ├── scripts/
-│   ├── doctor.sh              # 환경/링크/도구/Neovim 부팅 무결성 검증
-│   └── sync-tools.sh          # lazy.nvim 복원 및 Mason 헤드리스 동기화
-└── nvim/                      # ~/.config/nvim 심볼릭 링크 대상
-    ├── init.lua               # 진입점 (Leader = Space)
-    ├── lazy-lock.json         # 플러그인 정확한 버전 고정
+│   ├── doctor.sh              # Verifies environment, symlinks, tools, and Neovim startup
+│   └── sync-tools.sh          # Headless lazy.nvim restore, Mason sync, and Treesitter parsers
+└── nvim/                      # Symlink target for ~/.config/nvim
+    ├── init.lua               # Entry point (Leader = Space)
+    ├── lazy-lock.json         # Pinned plugin versions for reproducibility
     └── lua/
         ├── config/
-        │   ├── options.lua    # 에디터 기본 옵션
-        │   ├── keymaps.lua    # 공통 키맵
-        │   ├── autocmds.lua   # 파일타입별 들여쓰기 등 오토커맨드
-        │   └── lazy.lua       # lazy.nvim 부트스트랩
+        │   ├── options.lua    # Core editor options
+        │   ├── keymaps.lua    # Global keymaps
+        │   ├── autocmds.lua   # Autocommands (e.g., filetype-specific indentation)
+        │   └── lazy.lua       # lazy.nvim bootstrap
         └── plugins/
             ├── ui.lua         # Catppuccin, Lualine, Bufferline, Snacks, Which-Key
             ├── editor.lua     # Neo-tree, Telescope, Trouble, Todo, Autopairs, Surround
@@ -93,76 +96,77 @@ cd ~/Developer/Settings/nvim
 
 ---
 
-## 언어별 IDE 툴체인
+## Language Toolchains
 
-| 언어 / 스택 | LSP | 포매터 (`conform.nvim`) | 린터 | 디버거 (`nvim-dap`) | 테스트 (`neotest`) |
+| Language / Stack | LSP | Formatter (`conform.nvim`) | Linter | Debugger (`nvim-dap`) | Testing (`neotest`) |
 |---|---|---|---|---|---|
 | **TS / JS / React / Vue / Web** | `vtsls`, `vue_ls`, `html`, `cssls`, `jsonls`, `tailwindcss`, `eslint` | `prettierd` / `prettier` | `eslint` LSP | `js-debug-adapter` | `vitest`, `jest` |
 | **Python** | `basedpyright`, `ruff` | `ruff_organize_imports`, `ruff_format` | `ruff` LSP | `debugpy` | `pytest` |
 | **Ruby** | `ruby_lsp` | `rubocop` | `rubocop` | `rdbg` | `rspec`, `minitest` |
 | **Lua / Docs** | `lua_ls`, `marksman` | `stylua` | — | — | — |
 
-### 언어별 참고 사항
-- **Mason 우선순위 (`PATH = "append"`)**: 프로젝트의 로컬 가상환경(`venv`, `rbenv`/`mise`, `nvm`)에 설치된 도구를 우선 사용하고, 없을 때 Mason이 설치한 도구를 자동으로 폴백합니다.
-- **Ruby 디버깅 (`rdbg`)**: Ruby 프로젝트에서 디버거를 사용하려면 `debug` gem이 필요합니다 (`gem install debug` 또는 `Gemfile`에 `gem "debug"` 추가).
-- **Python 테스트 (`pytest`)**: 프로젝트 가상환경(`venv`)이 활성화된 터미널에서 `nvim`을 실행하면 해당 환경의 `pytest`와 패키지를 자동으로 인식합니다.
+### Language Notes
+- **Mason PATH Priority (`PATH = "append"`)**: Tools installed in your project's local environment (`venv`, `rbenv`/`mise`, `nvm`) take precedence; Mason-installed binaries are automatically used as a fallback when absent.
+- **Ruby Debugging (`rdbg`)**: Debugging Ruby projects requires the `debug` gem (`gem install debug` or add `gem "debug"` to your `Gemfile`).
+- **Python Testing (`pytest`)**: Launch `nvim` from a terminal with your project's virtual environment (`venv`) activated so `pytest` and project packages are automatically detected.
 
 ---
 
-## 주요 단축키 치트시트 (`<Leader>` = `Space`)
+## Keymap Cheatsheet (`<Leader>` = `Space`)
 
-`Space`를 누르고 잠시 기다리면 `which-key` 팝업으로 전체 키맵을 확인할 수 있습니다.
+Press `Space` and pause briefly to view all available keymaps in the `which-key` popup.
 
-### 탐색 · 검색 · 창/버퍼
-| 단축키 | 동작 |
+### Navigation · Search · Windows & Buffers
+| Keymap | Action |
 |---|---|
-| `<leader>e` / `<leader>E` | 파일 탐색기(Neo-tree) 토글 / 포커스 |
-| `<leader><space>` / `<leader>ff` | 파일 찾기 (Telescope) |
-| `<leader>fg` / `<leader>fw` | 프로젝트 전체 문자열 검색 / 커서 단어 검색 |
-| `<leader>fb` / `<leader>fr` | 열린 버퍼 찾기 / 최근 파일 |
-| `<leader>fs` / `<leader>fS` | 현재 파일 심볼 / 워크스페이스 심볼 검색 |
-| `<C-h/j/k/l>` | 창 이동 |
-| `<S-h>` / `<S-l>` | 이전 / 다음 버퍼 |
-| `<leader>bd` / `<leader>bo` | 현재 버퍼 닫기 / 다른 버퍼 모두 닫기 |
-| `<C-/>` | 내장 터미널 토글 |
+| `<leader>e` / `<leader>E` | Toggle / Focus file explorer (Neo-tree) |
+| `<leader><space>` / `<leader>ff` | Find files (Telescope) |
+| `<leader>fg` / `<leader>fw` | Live grep across project / Grep word under cursor |
+| `<leader>fb` / `<leader>fr` | Search open buffers / Recent files |
+| `<leader>fs` / `<leader>fS` | Document symbols / Workspace symbols |
+| `<C-h/j/k/l>` | Move between windows |
+| `<S-h>` / `<S-l>` | Previous / Next buffer |
+| `<leader>bd` / `<leader>bo` | Delete current buffer / Close all other buffers |
+| `<C-/>` | Toggle built-in terminal |
 
-### 코드 · LSP · 포매팅
-| 단축키 | 동작 |
+### Code · LSP · Formatting
+| Keymap | Action |
 |---|---|
-| `gd` / `gD` | 정의로 이동 / 선언으로 이동 |
-| `gr` / `gI` / `gy` | 참조 찾기 / 구현으로 이동 / 타입 정의 |
-| `K` / `gK` | 호버 문서 / 시그니처 도움말 |
-| `<leader>ca` / `<leader>cr` | 코드 액션 / 심볼 이름 변경 |
-| `<leader>cf` / `<leader>uf` | 수동 포맷 / 저장 시 자동 포맷 토글 |
-| `<leader>ci` | Inlay Hints 토글 |
-| `[d` / `]d` / `<leader>xx` | 이전·다음 진단 이동 / Trouble 진단 패널 |
-| `<leader>cs` | 심볼 아웃라인 (Trouble) |
-| `<leader>cm` / `<leader>l` | Mason 도구 관리자 / Lazy 플러그인 관리자 |
+| `gd` / `gD` | Go to definition / Go to declaration |
+| `gr` / `gI` / `gy` | Find references / Go to implementation / Type definition |
+| `K` / `gK` | Hover documentation / Signature help |
+| `<leader>ca` / `<leader>cr` | Code actions / Rename symbol |
+| `<leader>cf` / `<leader>uf` | Format buffer / Toggle format-on-save |
+| `<leader>ub` | Toggle light/dark theme (Catppuccin Latte / Mocha) |
+| `<leader>ci` | Toggle inlay hints |
+| `[d` / `]d` / `<leader>xx` | Previous/Next diagnostic / Trouble diagnostics panel |
+| `<leader>cs` | Symbol outline (Trouble) |
+| `<leader>cm` / `<leader>l` | Open Mason / Open Lazy plugin manager |
 
 ### Git
-| 단축키 | 동작 |
+| Keymap | Action |
 |---|---|
-| `<leader>gg` / `<leader>gl` | Lazygit 열기 / 커밋 로그 |
-| `<leader>gd` / `<leader>gD` | Diffview 열기 / 닫기 |
-| `<leader>gH` / `<leader>gL` | 현재 파일 히스토리 / 저장소 히스토리 |
-| `]h` / `[h` | 다음 / 이전 Hunk 이동 |
-| `<leader>ghs` / `<leader>ghr` / `<leader>ghp` | Hunk 스테이징 / 리셋 / 인라인 미리보기 |
-| `<leader>gb` / `<leader>gB` | 현재 줄 Blame 상세 / 인라인 Blame 토글 |
+| `<leader>gg` / `<leader>gl` | Open Lazygit / Commit log |
+| `<leader>gd` / `<leader>gD` | Open / Close Diffview |
+| `<leader>gH` / `<leader>gL` | Current file history / Repository history |
+| `]h` / `[h` | Next / Previous hunk |
+| `<leader>ghs` / `<leader>ghr` / `<leader>ghp` | Stage hunk / Reset hunk / Preview hunk inline |
+| `<leader>gb` / `<leader>gB` | Detailed line blame / Toggle inline blame |
 
-### 디버깅 (DAP) & 테스트 (Neotest)
-| 단축키 | 동작 |
+### Debugging (DAP) & Testing (Neotest)
+| Keymap | Action |
 |---|---|
-| `<leader>db` / `<leader>dB` | 브레이크포인트 토글 / 조건부 브레이크포인트 |
-| `<leader>dc` (`<F5>`) | 디버그 시작 / 계속 |
+| `<leader>db` / `<leader>dB` | Toggle breakpoint / Conditional breakpoint |
+| `<leader>dc` (`<F5>`) | Start / Continue debugging |
 | `<leader>do` (`<F10>`) / `<leader>di` (`<F11>`) / `<leader>dO` (`<F12>`) | Step Over / Step Into / Step Out |
-| `<leader>du` / `<leader>de` / `<leader>dt` | DAP UI 토글 / 표현식 평가 / 디버그 종료 |
-| `<leader>tn` / `<leader>tf` / `<leader>ta` | 가장 가까운 테스트 / 현재 파일 / 전체 테스트 실행 |
-| `<leader>td` | 가장 가까운 테스트를 디버거(DAP)로 실행 |
-| `<leader>ts` / `<leader>to` | 테스트 요약 패널 / 테스트 출력 보기 |
+| `<leader>du` / `<leader>de` / `<leader>dt` | Toggle DAP UI / Evaluate expression / Terminate session |
+| `<leader>tn` / `<leader>tf` / `<leader>ta` | Run nearest test / Current file / All tests |
+| `<leader>td` | Debug nearest test (DAP) |
+| `<leader>ts` / `<leader>to` | Toggle test summary panel / Show test output |
 
 ---
 
-## 커스터마이징 팁
+## Customization Tips
 
-- **테마 변경**: `nvim/lua/plugins/ui.lua`의 `catppuccin` 설정(`flavour = "mocha" | "macchiato" | "frappe" | "latte"`)을 수정하거나 다른 테마 플러그인으로 교체하세요.
-- **언어 추가**: `nvim/lua/plugins/lsp.lua`(LSP), `treesitter.lua`(파서), `formatting.lua`(포매터)에 항목을 추가한 뒤 `./scripts/sync-tools.sh`를 실행하세요.
+- **Change Theme**: Default is Catppuccin Latte (`light`). Press `<leader>ub` to toggle between Latte (light) and Mocha (dark), or edit `background` / `flavour` in `nvim/lua/plugins/ui.lua`.
+- **Add Languages**: Add entries to `nvim/lua/plugins/lsp.lua` (LSP), `nvim/lua/plugins/treesitter.lua` (parsers), and `nvim/lua/plugins/formatting.lua` (formatters), then run `./scripts/sync-tools.sh`.
