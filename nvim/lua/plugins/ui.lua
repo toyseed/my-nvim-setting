@@ -1,5 +1,5 @@
 return {
-  -- Colorscheme: Catppuccin (default: Latte light, toggleable via <leader>ub)
+  -- Colorscheme: Catppuccin (auto-syncs with macOS Light/Dark mode; manual toggle via <leader>ub)
   {
     "catppuccin/nvim",
     name = "catppuccin",
@@ -51,9 +51,65 @@ return {
       },
     },
     config = function(_, opts)
-      vim.opt.background = "light"
+      local function parse_macos_bg(res)
+        if res and res.code == 0 and res.stdout and res.stdout:match("Dark") then
+          return "dark"
+        end
+        return "light"
+      end
+
+      local function detect_host_bg_sync()
+        if vim.fn.has("mac") == 1 then
+          local ok, res = pcall(function()
+            return vim.system({ "defaults", "read", "-g", "AppleInterfaceStyle" }, { text = true }):wait()
+          end)
+          if ok then
+            return parse_macos_bg(res)
+          end
+        end
+        return vim.o.background == "light" and "light" or "dark"
+      end
+
+      local last_system_bg = detect_host_bg_sync()
+      vim.opt.background = last_system_bg
       require("catppuccin").setup(opts)
       vim.cmd.colorscheme("catppuccin")
+
+      -- Live-sync with macOS Light/Dark appearance changes in interactive sessions
+      if vim.fn.has("mac") == 1 and #vim.api.nvim_list_uis() > 0 then
+        local function sync_host_theme()
+          vim.system({ "defaults", "read", "-g", "AppleInterfaceStyle" }, { text = true }, function(res)
+            local detected = parse_macos_bg(res)
+            if detected == last_system_bg then
+              return
+            end
+            last_system_bg = detected
+            vim.schedule(function()
+              if vim.o.background ~= detected then
+                vim.opt.background = detected
+                vim.cmd.colorscheme("catppuccin")
+              end
+            end)
+          end)
+        end
+
+        vim.api.nvim_create_autocmd("FocusGained", {
+          group = vim.api.nvim_create_augroup("ide_macos_appearance", { clear = true }),
+          callback = sync_host_theme,
+        })
+
+        local timer = vim.uv.new_timer()
+        if timer then
+          timer:start(2000, 2000, vim.schedule_wrap(sync_host_theme))
+          vim.api.nvim_create_autocmd("VimLeavePre", {
+            group = vim.api.nvim_create_augroup("ide_macos_appearance_cleanup", { clear = true }),
+            callback = function()
+              timer:stop()
+              timer:close()
+            end,
+          })
+        end
+      end
     end,
   },
 

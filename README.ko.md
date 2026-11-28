@@ -168,5 +168,5 @@ cd ~/Developer/Settings/nvim
 
 ## 커스터마이징 팁
 
-- **테마 변경**: 기본 테마는 Catppuccin Latte (`light`)입니다. `<leader>ub`로 Latte(라이트) ↔ Mocha(다크)를 전환하거나 `nvim/lua/plugins/ui.lua`의 `background` / `flavour`를 수정하세요.
+- **테마 변경**: macOS 라이트/다크 모드를 자동 감지해 전환됩니다(라이트: `Catppuccin Latte`, 다크: `Catppuccin Mocha`). 필요 시 `<leader>ub`로 수동 전환하거나 `nvim/lua/plugins/ui.lua`의 `background` / `flavour`를 수정하세요.
 - **언어 추가**: `nvim/lua/plugins/lsp.lua`(LSP), `treesitter.lua`(파서), `formatting.lua`(포매터)에 항목을 추가한 뒤 `./scripts/sync-tools.sh`를 실행하세요.

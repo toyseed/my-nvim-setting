@@ -168,5 +168,5 @@ Press `Space` and pause briefly to view all available keymaps in the `which-key`
 
 ## Customization Tips
 
-- **Change Theme**: Default is Catppuccin Latte (`light`). Press `<leader>ub` to toggle between Latte (light) and Mocha (dark), or edit `background` / `flavour` in `nvim/lua/plugins/ui.lua`.
+- **Change Theme**: Automatically syncs with macOS Light/Dark mode (`Catppuccin Latte` for light, `Catppuccin Mocha` for dark). Press `<leader>ub` to toggle manually at any time, or edit `background` / `flavour` in `nvim/lua/plugins/ui.lua`.
 - **Add Languages**: Add entries to `nvim/lua/plugins/lsp.lua` (LSP), `nvim/lua/plugins/treesitter.lua` (parsers), and `nvim/lua/plugins/formatting.lua` (formatters), then run `./scripts/sync-tools.sh`.
