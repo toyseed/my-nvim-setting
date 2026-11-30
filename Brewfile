@@ -12,5 +12,9 @@ brew "fd"
 brew "fzf"
 brew "tree-sitter-cli"
 
+# macOS input method switcher (auto-switch to English outside Insert mode)
+tap "daipeihust/tap"
+brew "daipeihust/tap/im-select"
+
 # Nerd Font for file icons, git signs, and statusline glyphs
 cask "font-jetbrains-mono-nerd-font"

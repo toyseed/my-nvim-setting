@@ -32,7 +32,7 @@ fi
 
 echo ""
 echo "[2/4] Core CLI Dependencies"
-for cmd in nvim git rg fd fzf lazygit tree-sitter; do
+for cmd in nvim git rg fd fzf lazygit tree-sitter im-select; do
   if command -v "$cmd" >/dev/null 2>&1; then
     pass "$cmd ($(command -v "$cmd"))"
   else

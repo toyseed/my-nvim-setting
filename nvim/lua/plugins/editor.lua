@@ -161,4 +161,44 @@ return {
     event = { "BufReadPost", "BufNewFile" },
     opts = {},
   },
+
+  -- Automatically switch input method to English when not in Insert mode
+  {
+    "keaising/im-select.nvim",
+    main = "im_select",
+    event = "VeryLazy",
+    cond = function()
+      return vim.fn.executable("im-select") == 1 or vim.fn.executable("macism") == 1
+    end,
+    opts = function()
+      return {
+        default_im_select = "com.apple.keylayout.ABC",
+        default_command = vim.fn.executable("im-select") == 1 and "im-select" or "macism",
+        set_default_events = { "InsertLeave", "CmdlineLeave" },
+        -- Change to { "InsertEnter" } if you want to restore the previous IME when re-entering Insert mode
+        set_previous_events = {},
+        keep_quiet_on_no_binary = true,
+        async_switch_im = true,
+      }
+    end,
+    config = function(_, opts)
+      require("im_select").setup(opts)
+
+      local function switch_to_english_if_not_insert()
+        if #vim.api.nvim_list_uis() == 0 then
+          return
+        end
+        if not vim.fn.mode():match("^[iRct]") then
+          vim.system({ opts.default_command, opts.default_im_select })
+        end
+      end
+
+      -- Also switch to English on startup / window focus when not in an input mode
+      switch_to_english_if_not_insert()
+      vim.api.nvim_create_autocmd("FocusGained", {
+        group = vim.api.nvim_create_augroup("ide_im_select_focus", { clear = true }),
+        callback = switch_to_english_if_not_insert,
+      })
+    end,
+  },
 }
