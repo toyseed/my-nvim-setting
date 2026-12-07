@@ -294,6 +294,7 @@ return {
         { "<leader>t", group = "Test (Neotest)" },
         { "<leader>u", group = "UI / Toggle" },
         { "<leader>x", group = "Diagnostics / Trouble" },
+        { "gp", group = "Goto Preview" },
       },
     },
   },

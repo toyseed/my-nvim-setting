@@ -245,4 +245,138 @@ return {
       })
     end,
   },
+
+  -- Floating preview windows for LSP definitions, implementations, types & references
+  {
+    "rmagatti/goto-preview",
+    dependencies = {
+      "rmagatti/logger.nvim",
+    },
+    keys = {
+      {
+        "gpd",
+        function()
+          require("goto-preview").goto_preview_definition()
+        end,
+        desc = "Preview definition",
+      },
+      {
+        "gpD",
+        function()
+          require("goto-preview").goto_preview_declaration()
+        end,
+        desc = "Preview declaration",
+      },
+      {
+        "gpi",
+        function()
+          require("goto-preview").goto_preview_implementation()
+        end,
+        desc = "Preview implementation",
+      },
+      {
+        "gpt",
+        function()
+          require("goto-preview").goto_preview_type_definition()
+        end,
+        desc = "Preview type definition",
+      },
+      {
+        "gpr",
+        function()
+          require("goto-preview").goto_preview_references()
+        end,
+        desc = "Preview references",
+      },
+      {
+        "gP",
+        function()
+          require("goto-preview").close_all_win()
+        end,
+        desc = "Close all preview windows",
+      },
+    },
+    opts = function()
+      local preview_wins = {}
+      local preview_keys = { "<CR>", "<C-v>", "<C-x>", "q" }
+
+      local function feed_normal(key)
+        local termcodes = vim.api.nvim_replace_termcodes(key, true, false, true)
+        vim.api.nvim_feedkeys(termcodes, "n", false)
+      end
+
+      local function open_from_preview(buf, split_cmd, fallback_key)
+        local cur_win = vim.api.nvim_get_current_win()
+        if not preview_wins[cur_win] then
+          feed_normal(fallback_key)
+          return
+        end
+
+        local pos = vim.api.nvim_win_get_cursor(cur_win)
+        require("goto-preview").close_all_win()
+
+        if split_cmd then
+          vim.cmd(split_cmd)
+        end
+        if vim.api.nvim_buf_is_valid(buf) then
+          vim.api.nvim_win_set_buf(0, buf)
+          pcall(vim.api.nvim_win_set_cursor, 0, pos)
+          vim.cmd("normal! zz")
+        end
+      end
+
+      return {
+        width = 110,
+        height = 20,
+        default_mappings = false,
+        focus_on_open = true,
+        dismiss_on_move = false,
+        force_close = true,
+        stack_floating_preview_windows = true,
+        references = {
+          provider = "telescope",
+        },
+        post_open_hook = function(buf, win)
+          preview_wins[win] = buf
+
+          local map = function(lhs, rhs, desc)
+            vim.keymap.set("n", lhs, rhs, { buffer = buf, silent = true, desc = desc })
+          end
+
+          map("<CR>", function()
+            open_from_preview(buf, nil, "<CR>")
+          end, "Preview: Open in current window")
+          map("<C-v>", function()
+            open_from_preview(buf, "vsplit", "<C-v>")
+          end, "Preview: Open in vertical split")
+          map("<C-x>", function()
+            open_from_preview(buf, "split", "<C-x>")
+          end, "Preview: Open in horizontal split")
+          map("q", function()
+            local cur_win = vim.api.nvim_get_current_win()
+            if not preview_wins[cur_win] then
+              feed_normal("q")
+              return
+            end
+            vim.api.nvim_win_close(cur_win, true)
+          end, "Preview: Close window")
+        end,
+        post_close_hook = function(buf, win)
+          preview_wins[win] = nil
+
+          for _, open_buf in pairs(preview_wins) do
+            if open_buf == buf then
+              return
+            end
+          end
+
+          if vim.api.nvim_buf_is_valid(buf) then
+            for _, lhs in ipairs(preview_keys) do
+              pcall(vim.keymap.del, "n", lhs, { buffer = buf })
+            end
+          end
+        end,
+      }
+    end,
+  },
 }
