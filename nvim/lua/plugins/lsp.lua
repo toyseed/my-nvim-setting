@@ -199,6 +199,7 @@ return {
       })
 
       -- Buffer-local LSP keymaps attached when any language server starts
+      local eslint_fix_group = vim.api.nvim_create_augroup("ide_eslint_fix_on_save", { clear = true })
       vim.api.nvim_create_autocmd("LspAttach", {
         group = vim.api.nvim_create_augroup("ide_lsp_attach", { clear = true }),
         callback = function(event)
@@ -222,6 +223,23 @@ return {
             map("n", "<leader>ci", function()
               vim.lsp.inlay_hint.enable(not vim.lsp.inlay_hint.is_enabled({ bufnr = event.buf }), { bufnr = event.buf })
             end, "Toggle inlay hints")
+          end
+
+          -- ESLint: auto-fix on save (respects <leader>uf autoformat toggle)
+          if client and client.name == "eslint" then
+            vim.api.nvim_clear_autocmds({ group = eslint_fix_group, buffer = event.buf })
+            vim.api.nvim_create_autocmd("BufWritePre", {
+              group = eslint_fix_group,
+              buffer = event.buf,
+              callback = function()
+                if vim.g.disable_autoformat or vim.b[event.buf].disable_autoformat then
+                  return
+                end
+                if vim.fn.exists(":LspEslintFixAll") == 2 then
+                  vim.cmd("silent! LspEslintFixAll")
+                end
+              end,
+            })
           end
         end,
       })

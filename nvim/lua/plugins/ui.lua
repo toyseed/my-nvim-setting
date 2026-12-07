@@ -297,4 +297,11 @@ return {
       },
     },
   },
+
+  -- Smooth cursor smear animation for better jump visibility
+  {
+    "sphamba/smear-cursor.nvim",
+    event = "VeryLazy",
+    opts = {},
+  },
 }

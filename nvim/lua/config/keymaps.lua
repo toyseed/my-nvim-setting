@@ -10,6 +10,11 @@ map("n", "<Esc>", "<cmd>nohlsearch<CR>", { desc = "Clear search highlight" })
 -- Save & Quit
 map({ "i", "x", "n", "s" }, "<C-s>", "<cmd>w<CR><Esc>", { desc = "Save file" })
 map("n", "<leader>w", "<cmd>w<CR>", { desc = "Save file" })
+map("n", "<leader>ua", function()
+  vim.g.disable_autosave = not vim.g.disable_autosave
+  local state = vim.g.disable_autosave and "disabled" or "enabled"
+  vim.notify("Auto-save " .. state, vim.log.levels.INFO)
+end, { desc = "Toggle auto-save" })
 map("n", "<leader>q", "<cmd>q<CR>", { desc = "Quit window" })
 map("n", "<leader>Q", "<cmd>qa<CR>", { desc = "Quit all" })
 

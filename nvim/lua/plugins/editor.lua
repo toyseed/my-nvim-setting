@@ -18,6 +18,7 @@ return {
       popup_border_style = "rounded",
       filesystem = {
         bind_to_cwd = true,
+        find_by_full_path_words = true,
         follow_current_file = { enabled = true },
         hijack_netrw_behavior = "open_default",
         use_libuv_file_watcher = true,
@@ -34,6 +35,15 @@ return {
           ["<space>"] = "none",
           ["l"] = "open",
           ["h"] = "close_node",
+        },
+      },
+      event_handlers = {
+        {
+          event = "neo_tree_buffer_enter",
+          handler = function()
+            vim.opt_local.number = true
+            vim.opt_local.relativenumber = true
+          end,
         },
       },
     },
@@ -160,6 +170,62 @@ return {
     "folke/ts-comments.nvim",
     event = { "BufReadPost", "BufNewFile" },
     opts = {},
+  },
+
+  -- Fast label-based navigation (s / S / r / R)
+  {
+    "folke/flash.nvim",
+    event = "VeryLazy",
+    opts = {},
+    keys = {
+      {
+        "s",
+        mode = { "n", "x", "o" },
+        function()
+          require("flash").jump()
+        end,
+        desc = "Flash jump",
+      },
+      {
+        "S",
+        mode = { "n", "x", "o" },
+        function()
+          require("flash").treesitter()
+        end,
+        desc = "Flash Treesitter",
+      },
+      {
+        "r",
+        mode = "o",
+        function()
+          require("flash").remote()
+        end,
+        desc = "Remote Flash",
+      },
+      {
+        "R",
+        mode = { "o", "x" },
+        function()
+          require("flash").treesitter_search()
+        end,
+        desc = "Treesitter Search",
+      },
+      {
+        "<C-s>",
+        mode = { "c" },
+        function()
+          require("flash").toggle()
+        end,
+        desc = "Toggle Flash Search",
+      },
+    },
+  },
+
+  -- Multi-cursor editing (<C-n> to select next occurrence)
+  {
+    "mg979/vim-visual-multi",
+    branch = "master",
+    event = "VeryLazy",
   },
 
   -- Automatically switch input method to English when not in Insert mode

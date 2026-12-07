@@ -12,6 +12,7 @@ local parsers = {
   "luadoc",
   "markdown",
   "markdown_inline",
+  "pug",
   "python",
   "query",
   "regex",
@@ -42,7 +43,11 @@ return {
         callback = function(args)
           local ok = pcall(vim.treesitter.start, args.buf)
           if ok then
-            vim.bo[args.buf].indentexpr = "v:lua.require'nvim-treesitter'.indentexpr()"
+            local lang = vim.treesitter.language.get_lang(args.match) or args.match
+            local has_indents, query = pcall(vim.treesitter.query.get, lang, "indents")
+            if has_indents and query then
+              vim.bo[args.buf].indentexpr = "v:lua.require'nvim-treesitter'.indentexpr()"
+            end
           end
         end,
       })
@@ -74,5 +79,11 @@ return {
     "windwp/nvim-ts-autotag",
     event = { "BufReadPost", "BufNewFile" },
     opts = {},
+  },
+
+  -- Pug indentation support (Treesitter has no indents query for pug)
+  {
+    "digitaltoad/vim-pug",
+    ft = "pug",
   },
 }

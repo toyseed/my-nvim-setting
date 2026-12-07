@@ -23,11 +23,11 @@
    - [2.4 자동완성 & 스니펫 — `blink.cmp` + `friendly-snippets`](#24-자동완성--스니펫--blinkcmp--friendly-snippets)
    - [2.5 포매팅 & 린팅 — `conform.nvim` + `nvim-lint`](#25-포매팅--린팅--conformnvim--nvim-lint)
    - [2.6 진단 패널 · 심볼 아웃라인 · TODO — `trouble.nvim` + `todo-comments.nvim`](#26-진단-패널--심볼-아웃라인--todo--troublenvim--todo-commentsnvim)
-   - [2.7 편집 가속 도구 — `mini.surround` · `ts-comments` · `autopairs` · `autotag`](#27-편집-가속-도구--minisurround--ts-comments--autopairs--autotag)
+   - [2.7 편집 가속 · 점프 · 멀티커서 — `flash` · `vim-visual-multi` · `mini.surround` · `ts-comments` · `autopairs` · `autotag`](#27-편집-가속--점프--멀티커서--flash--vim-visual-multi--minisurround--ts-comments--autopairs--autotag)
    - [2.8 Git 통합 — `gitsigns.nvim` · `lazygit` · `diffview.nvim`](#28-git-통합--gitsignsnvim--lazygit--diffviewnvim)
    - [2.9 디버거 — `nvim-dap` + `nvim-dap-ui`](#29-디버거--nvim-dap--nvim-dap-ui)
    - [2.10 테스트 러너 — `neotest`](#210-테스트-러너--neotest)
-   - [2.11 UI · 테마 · 버퍼 탭 · 플러그인 관리](#211-ui--테마--버퍼-탭--플러그인-관리)
+   - [2.11 UI · 테마 · 커서 · 한영 전환 · 버퍼 탭 · 플러그인 관리](#211-ui--테마--커서--한영-전환--버퍼-탭--플러그인-관리)
 3. [Part 3. 언어별(TS/React/Vue · Python · Ruby) 실전 팁](#part-3-언어별tsreactvue--python--ruby-실전-팁)
 4. [Part 4. 상황별 빠른 레시피](#part-4-상황별-빠른-레시피)
 
@@ -45,6 +45,7 @@
 | `v` / `V` / `<C-v>` | Normal → Visual | 문자 선택 / 줄 단위 선택 / 사각형 블록 선택 |
 | `<Esc>` | 모든 모드 → Normal | Normal 모드로 복귀 (Normal에서 누르면 검색 하이라이트 해제) |
 | `<C-s>` 또는 `<leader>w` | Normal/Insert | 파일 저장 |
+| `<leader>ua` | Normal | **자동저장 ON/OFF 토글** (기본 활성: 포커스/버퍼 이탈 시 즉시, 수정 후 1초 뒤 자동 저장) |
 | `<leader>q` / `<leader>Q` | Normal | 현재 창 닫기 / Neovim 전체 종료 |
 | `:wq` / `:q!` | Command | 저장 후 닫기 / 변경 무시하고 강제 닫기 |
 
@@ -128,7 +129,7 @@ Vim 편집은 **`[동사] + [범위(i=안쪽 / a=바깥포함)] + [대상]`** �
 
 ### 2.1 파일 탐색기 — `neo-tree.nvim`
 
-VS Code 스타일의 좌측 사이드바 파일 트리입니다. 현재 편집 중인 파일을 자동으로 따라갑니다.
+VS Code 스타일의 좌측 사이드바 파일 트리입니다. 현재 편집 중인 파일을 자동으로 따라가며, **전체 경로 검색**(`find_by_full_path_words`)과 **절대·상대 라인번호**(`5j`, `12G` 등으로 즉시 이동)가 활성화되어 있습니다.
 
 | 단축키 | 위치 | 동작 |
 |---|---|---|
@@ -140,7 +141,11 @@ VS Code 스타일의 좌측 사이드바 파일 트리입니다. 현재 편집 �
 | `r` / `d` | Neo-tree 내부 | 이름 변경 / 삭제 |
 | `c` / `m` / `p` | Neo-tree 내부 | 복사 / 이동 / 붙여넣기 |
 | `s` / `S` | Neo-tree 내부 | 수직 / 수평 분할 창으로 파일 열기 |
-| `/` | Neo-tree 내부 | 트리 내 실시간 필터 검색 |
+| `P` | Neo-tree 내부 | 파일 미리보기 창 토글 |
+| `/` | Neo-tree 내부 | 전체 경로 포함 실시간 검색 (공백으로 경로+파일명 조합, 예: `plugins editor`) |
+| `<C-n>` / `<C-p>` | `/` 검색창 내부 | 검색창을 닫지 않고 결과 목록 아래 / 위로 이동 |
+| `<S-CR>` / `<C-x>` | `/` 검색창 / 트리 | 필터 결과를 유지한 채 검색창 닫기 (`<S-CR>`) / 필터 해제 (`<C-x>`) |
+| `f` | Neo-tree 내부 | 입력 후 `<CR>` 시 필터 유지 검색 (`filter_on_submit`) |
 | `H` | Neo-tree 내부 | 숨김 파일 표시 토글 |
 | `?` | Neo-tree 내부 | Neo-tree 전체 단축키 도움말 보기 |
 
@@ -212,7 +217,8 @@ VS Code 스타일의 좌측 사이드바 파일 트리입니다. 현재 편집 �
 ### 2.5 포매팅 & 린팅 — `conform.nvim` + `nvim-lint`
 
 - **저장 시 자동 포매팅**이 기본 활성화되어 있습니다:
-  - TS / JS / JSX / TSX / Vue / HTML / CSS / JSON / YAML / Markdown → `prettierd` (폴백 `prettier`)
+  - TS / JS / JSX / TSX / Vue → `eslint` LSP (`LspEslintFixAll` 자동 적용; Prettier는 자동 적용 비활성화 · `<leader>cf`로 수동 실행 가능)
+  - HTML / CSS / JSON / YAML / Markdown → 자동 적용 비활성화 (`<leader>cf`로 Prettier 수동 실행 가능)
   - Python → `ruff_organize_imports` + `ruff_format`
   - Ruby → `rubocop`
   - Lua → `stylua`
@@ -241,7 +247,30 @@ VS Code 스타일의 좌측 사이드바 파일 트리입니다. 현재 편집 �
 
 ---
 
-### 2.7 편집 가속 도구 — `mini.surround` · `ts-comments` · `autopairs` · `autotag`
+### 2.7 편집 가속 · 점프 · 멀티커서 — `flash` · `vim-visual-multi` · `mini.surround` · `ts-comments` · `autopairs` · `autotag`
+
+#### 1) 화면 내 즉시 점프 (`flash.nvim`)
+AceJump / EasyMotion 스타일로 화면 어디든 2~3타 만에 이동하거나 구문을 선택합니다.
+
+| 단축키 | 모드 | 동작 |
+|---|---|---|
+| `s` | Normal / Visual / Operator | 글자 입력 후 화면에 뜨는 라벨 키를 눌러 **즉시 점프** |
+| `S` | Normal / Visual / Operator | **Treesitter 구문 단위**(함수·블록 등)로 라벨 선택 |
+| `r` | Operator (`yr`, `dr` 등) | 멀리 있는 위치에 복사·삭제 등을 수행한 뒤 원래 커서로 복귀 |
+| `R` | Visual / Operator | 검색어와 Treesitter 구문을 조합해 범위 선택 |
+| `<C-s>` | `/` 검색 중 (Cmdline) | 일반 `/` 검색 도중 Flash 라벨 표시 토글 |
+
+#### 2) 멀티커서 편집 (`vim-visual-multi`)
+VS Code의 `Cmd+D`처럼 같은 단어를 하나씩 추가 선택해 한 번에 수정합니다.
+
+| 단축키 | 동작 |
+|---|---|
+| `<C-n>` | 커서 아래 단어 선택 → 누를 때마다 다음 같은 단어를 하나씩 추가 선택 |
+| `q` / `Q` | 현재 항목 건너뛰고 다음 선택 / 현재 커서 선택 해제 |
+| `c` / `i` / `a` | 선택된 모든 위치 한 번에 수정 |
+| `<Esc>` | 멀티커서 모드 종료 |
+
+#### 3) 주석 · 감싸기 · 자동 닫기
 
 | 플러그인 | 단축키 / 동작 | 예시 |
 |---|---|---|
@@ -315,15 +344,18 @@ VS Code와 같은 브레이크포인트·스텝 실행·변수 감시·인라인
 
 ---
 
-### 2.11 UI · 테마 · 버퍼 탭 · 플러그인 관리
+### 2.11 UI · 테마 · 커서 · 한영 전환 · 버퍼 탭 · 플러그인 관리
 
-| 단축키 | 동작 |
+| 단축키 / 기능 | 동작 |
 |---|---|
 | `<leader>ub` | **라이트/다크 테마 수동 전환** (기본적으로 macOS 시스템 라이트/다크 모드를 자동 감지해 `Catppuccin Latte` ↔ `Mocha`로 실시간 전환됩니다) |
+| `<leader>ua` | **자동저장 ON/OFF 토글** (포커스/버퍼 이탈 시 즉시 저장, Insert/수정 후 1초 지연 저장) |
 | `<leader>bp` / `<leader>bP` | 현재 버퍼 탭 고정(Pin) / 고정되지 않은 버퍼 모두 닫기 |
 | `<leader>bl` / `<leader>bh` | 현재 버퍼 기준 오른쪽 / 왼쪽 버퍼 모두 닫기 |
 | `<leader>un` / `<leader>uN` | 알림(Notification) 히스토리 보기 / 현재 알림 닫기 |
 | `<leader>l` | **Lazy.nvim** 플러그인 관리자 열기 (로딩 속도 프로파일링, 상태 확인) |
+| **커서 잔상 (`smear-cursor.nvim`)** | 자동 동작 — `flash.nvim` 점프나 창 전환 시 커서 이동 궤적을 부드럽게 표시해 위치 가시성 향상 |
+| **자동 영문 전환 (`im-select.nvim`)** | 자동 동작 — macOS에서 Insert/Cmdline 모드를 벗어나거나 창 포커스를 되찾으면 입력기를 영문(`ABC`)으로 자동 전환 (`im-select` 또는 `macism` 필요) |
 
 ---
 
@@ -357,5 +389,7 @@ VS Code와 같은 브레이크포인트·스텝 실행·변수 감시·인라인
 | 에러가 난 곳들만 빠르게 순회하며 고치기 | `<leader>xx` (전체 목록) 또는 `]d` → `<leader>ca` (자동 수정) |
 | 파일 일부 변경분만 골라서 커밋하기 | `]h` → `<leader>ghp`(확인) → `<leader>ghs`(스테이징) → `<leader>gg`(Lazygit 커밋) |
 | 실패한 단위 테스트에 브레이크포인트 걸고 원인 추적 | 실패 의심 줄에서 `<leader>db` → 테스트 함수로 이동 → `<leader>td` |
-| 특정 파일만 자동 포매팅 끄고 저장하기 | `<leader>uf` → `<C-s>` → 다시 `<leader>uf`로 복구 |
+| 화면 안의 원하는 위치로 바로 점프하기 | `s` → 찾을 글자 입력 → 표시된 라벨 키 입력 (`flash.nvim`) |
+| 같은 단어를 여러 개 골라 한 번에 수정하기 | 단어 위에서 `<C-n>` 반복(`q`로 건너뛰기) → `c`로 수정 → `<Esc>` (`vim-visual-multi`) |
+| 특정 파일만 자동 포매팅/자동저장 끄고 작업하기 | `<leader>uf`(포매팅 토글) 또는 `<leader>ua`(자동저장 토글) |
 | 단축키가 기억나지 않을 때 | `<Space>` 누르고 대기 (`which-key`) 또는 `<leader>fk` (Telescope 단축키 검색) |

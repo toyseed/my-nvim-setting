@@ -101,3 +101,90 @@ vim.api.nvim_create_autocmd("BufWritePre", {
     vim.fn.mkdir(vim.fn.fnamemodify(file, ":p:h"), "p")
   end,
 })
+
+-- Auto-save modified buffers on buffer/focus leave or after edits (toggleable via <leader>ua)
+local autosave_timer = nil
+local autosave_exclude_ft = {
+  gitcommit = true,
+  gitrebase = true,
+  hgcommit = true,
+}
+
+local function can_autosave(buf)
+  if vim.g.disable_autosave or vim.b[buf].disable_autosave then
+    return false
+  end
+  if not vim.api.nvim_buf_is_valid(buf) then
+    return false
+  end
+  local bo = vim.bo[buf]
+  if bo.buftype ~= "" or not bo.modifiable or bo.readonly or not bo.modified then
+    return false
+  end
+  if autosave_exclude_ft[bo.filetype] then
+    return false
+  end
+  return vim.api.nvim_buf_get_name(buf) ~= ""
+end
+
+local function save_buf(buf)
+  if not can_autosave(buf) then
+    return
+  end
+  vim.api.nvim_buf_call(buf, function()
+    vim.cmd("silent! update")
+  end)
+end
+
+local autosave_group = augroup("auto_save")
+
+vim.api.nvim_create_autocmd({ "BufLeave", "FocusLost" }, {
+  group = autosave_group,
+  callback = function(event)
+    if autosave_timer then
+      autosave_timer:stop()
+    end
+    save_buf(event.buf)
+  end,
+})
+
+vim.api.nvim_create_autocmd({ "InsertLeave", "TextChanged" }, {
+  group = autosave_group,
+  callback = function(event)
+    local buf = event.buf
+    if not can_autosave(buf) then
+      return
+    end
+    if not autosave_timer then
+      autosave_timer = vim.uv.new_timer()
+    end
+    autosave_timer:stop()
+    autosave_timer:start(
+      1000,
+      0,
+      vim.schedule_wrap(function()
+        save_buf(buf)
+      end)
+    )
+  end,
+})
+
+vim.api.nvim_create_autocmd("InsertEnter", {
+  group = autosave_group,
+  callback = function()
+    if autosave_timer then
+      autosave_timer:stop()
+    end
+  end,
+})
+
+vim.api.nvim_create_autocmd("VimLeavePre", {
+  group = autosave_group,
+  callback = function()
+    if autosave_timer then
+      autosave_timer:stop()
+      autosave_timer:close()
+      autosave_timer = nil
+    end
+  end,
+})

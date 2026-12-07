@@ -1,3 +1,39 @@
+local prettier_formatters = {
+  prettierd = true,
+  prettier = true,
+}
+
+local formatters_by_ft = {
+  javascript = { "prettierd", "prettier", stop_after_first = true },
+  javascriptreact = { "prettierd", "prettier", stop_after_first = true },
+  typescript = { "prettierd", "prettier", stop_after_first = true },
+  typescriptreact = { "prettierd", "prettier", stop_after_first = true },
+  vue = { "prettierd", "prettier", stop_after_first = true },
+  css = { "prettierd", "prettier", stop_after_first = true },
+  scss = { "prettierd", "prettier", stop_after_first = true },
+  html = { "prettierd", "prettier", stop_after_first = true },
+  json = { "prettierd", "prettier", stop_after_first = true },
+  jsonc = { "prettierd", "prettier", stop_after_first = true },
+  yaml = { "prettierd", "prettier", stop_after_first = true },
+  markdown = { "prettierd", "prettier", stop_after_first = true },
+  python = { "ruff_organize_imports", "ruff_format" },
+  ruby = { "rubocop" },
+  lua = { "stylua" },
+}
+
+local function uses_prettier(ft)
+  local formatters = formatters_by_ft[ft]
+  if type(formatters) ~= "table" then
+    return false
+  end
+  for _, formatter in ipairs(formatters) do
+    if prettier_formatters[formatter] then
+      return true
+    end
+  end
+  return false
+end
+
 return {
   -- Auto-formatting on save (toggleable via <leader>uf)
   {
@@ -29,28 +65,15 @@ return {
         if vim.g.disable_autoformat or vim.b[bufnr].disable_autoformat then
           return nil
         end
+        if uses_prettier(vim.bo[bufnr].filetype) then
+          return nil
+        end
         return {
           timeout_ms = 2000,
           lsp_format = "fallback",
         }
       end,
-      formatters_by_ft = {
-        javascript = { "prettierd", "prettier", stop_after_first = true },
-        javascriptreact = { "prettierd", "prettier", stop_after_first = true },
-        typescript = { "prettierd", "prettier", stop_after_first = true },
-        typescriptreact = { "prettierd", "prettier", stop_after_first = true },
-        vue = { "prettierd", "prettier", stop_after_first = true },
-        css = { "prettierd", "prettier", stop_after_first = true },
-        scss = { "prettierd", "prettier", stop_after_first = true },
-        html = { "prettierd", "prettier", stop_after_first = true },
-        json = { "prettierd", "prettier", stop_after_first = true },
-        jsonc = { "prettierd", "prettier", stop_after_first = true },
-        yaml = { "prettierd", "prettier", stop_after_first = true },
-        markdown = { "prettierd", "prettier", stop_after_first = true },
-        python = { "ruff_organize_imports", "ruff_format" },
-        ruby = { "rubocop" },
-        lua = { "stylua" },
-      },
+      formatters_by_ft = formatters_by_ft,
     },
   },
 
