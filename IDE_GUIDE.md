@@ -19,7 +19,7 @@
 2. [Part 2. 설치된 IDE 플러그인별 사용 가이드](#part-2-설치된-ide-플러그인별-사용-가이드)
    - [2.1 파일 탐색기 — `neo-tree.nvim`](#21-파일-탐색기--neo-treenvim)
    - [2.2 프로젝트 검색 — `telescope.nvim` + `fzf-native`](#22-프로젝트-검색--telescopenvim--fzf-native)
-   - [2.3 코드 분석 · 리팩토링 — `nvim-lspconfig` + `mason.nvim`](#23-코드-분석--리팩토링--nvim-lspconfig--masonnvim)
+   - [2.3 코드 분석 · 리팩토링 — `nvim-lspconfig` + `mason.nvim` + `goto-preview`](#23-코드-분석--리팩토링--nvim-lspconfig--masonnvim--goto-preview)
    - [2.4 자동완성 & 스니펫 — `blink.cmp` + `friendly-snippets`](#24-자동완성--스니펫--blinkcmp--friendly-snippets)
    - [2.5 포매팅 & 린팅 — `conform.nvim` + `nvim-lint`](#25-포매팅--린팅--conformnvim--nvim-lint)
    - [2.6 진단 패널 · 심볼 아웃라인 · TODO — `trouble.nvim` + `todo-comments.nvim`](#26-진단-패널--심볼-아웃라인--todo--troublenvim--todo-commentsnvim)
@@ -175,7 +175,7 @@ VS Code 스타일의 좌측 사이드바 파일 트리입니다. 현재 편집 �
 
 ---
 
-### 2.3 코드 분석 · 리팩토링 — `nvim-lspconfig` + `mason.nvim`
+### 2.3 코드 분석 · 리팩토링 — `nvim-lspconfig` + `mason.nvim` + `goto-preview`
 
 파일을 열면 언어별 LSP가 자동 실행됩니다. (`vtsls`, `vue_ls`, `eslint`, `tailwindcss`, `html`, `cssls`, `jsonls`, `basedpyright`, `ruff`, `ruby_lsp`, `lua_ls`, `marksman`)
 
@@ -196,6 +196,23 @@ VS Code 스타일의 좌측 사이드바 파일 트리입니다. 현재 편집 �
 | `[d` / `]d` | 이전 / 다음 에러·경고로 이동 |
 | `<leader>cl` | 현재 버퍼에 연결된 LSP 상태 점검 (`:checkhealth vim.lsp`) |
 | `<leader>cm` | **Mason** UI 열기 (LSP·포매터·린터·디버거 설치/업데이트/확인) |
+
+**정의·참조 플로팅 미리보기 (`goto-preview`)**:
+현재 커서 위치를 유지한 채 작은 플로팅 창으로 정의·구현·타입·참조를 미리 볼 수 있습니다. (플로팅 창 안에서 중첩 미리보기도 지원)
+
+| 단축키 | 동작 |
+|---|---|
+| `gpd` | **정의 미리보기** (Definition) |
+| `gpD` | 선언 미리보기 (Declaration) |
+| `gpi` | 구현체 미리보기 (Implementation) |
+| `gpt` | 타입 정의 미리보기 (Type Definition) |
+| `gpr` | 참조 미리보기 (References — Telescope) |
+| `gP` | 열려 있는 미리보기 창 모두 닫기 |
+
+**미리보기 플로팅 창 내부 조작**:
+- `<CR>`: 플로팅 창을 닫고 **현재 창(전체화면)** 으로 바로 이동
+- `<C-v>` / `<C-x>`: 플로팅 창을 닫고 **수직 분할(`vsplit`)** / **수평 분할(`split`)** 로 열기
+- `q`: 현재 미리보기 창 닫기
 
 ---
 
@@ -385,6 +402,7 @@ VS Code와 같은 브레이크포인트·스텝 실행·변수 감시·인라인
 |---|---|
 | 프로젝트에서 특정 코드 찾아 수정하기 | `<leader>fg` → 검색어 입력 → `<CR>` → 편집 → `<C-s>` |
 | 함수 정의 확인 후 원래 자리로 돌아오기 | 함수명 위에서 `gd` → 확인 후 `<C-o>` |
+| 현재 위치를 유지하며 정의 미리보기 / 분할로 열기 | 함수명 위에서 `gpd` → 확인 후 `q` (또는 `<CR>` / `<C-v>` / `<C-x>`로 바로 이동) |
 | 변수/컴포넌트 이름을 프로젝트 전체에서 안전하게 변경 | 심볼 위에서 `<leader>cr` → 새 이름 입력 → `<CR>` |
 | 에러가 난 곳들만 빠르게 순회하며 고치기 | `<leader>xx` (전체 목록) 또는 `]d` → `<leader>ca` (자동 수정) |
 | 파일 일부 변경분만 골라서 커밋하기 | `]h` → `<leader>ghp`(확인) → `<leader>ghs`(스테이징) → `<leader>gg`(Lazygit 커밋) |
