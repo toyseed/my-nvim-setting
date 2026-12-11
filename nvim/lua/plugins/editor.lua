@@ -250,20 +250,24 @@ return {
     config = function(_, opts)
       require("im_select").setup(opts)
 
-      local function switch_to_english_if_not_insert()
+      local function switch_to_english()
         if #vim.api.nvim_list_uis() == 0 then
           return
         end
-        if not vim.fn.mode():match("^[iRct]") then
-          vim.system({ opts.default_command, opts.default_im_select })
-        end
+        vim.system({ opts.default_command, opts.default_im_select })
       end
 
-      -- Also switch to English on startup / window focus when not in an input mode
-      switch_to_english_if_not_insert()
+      -- Switch to English on startup when not in an input mode
+      if not vim.fn.mode():match("^[iRct]") then
+        switch_to_english()
+      end
+
+      -- Switch to English whenever Neovim regains focus (slight delay avoids macOS focus/IME race)
       vim.api.nvim_create_autocmd("FocusGained", {
         group = vim.api.nvim_create_augroup("ide_im_select_focus", { clear = true }),
-        callback = switch_to_english_if_not_insert,
+        callback = function()
+          vim.defer_fn(switch_to_english, 80)
+        end,
       })
     end,
   },

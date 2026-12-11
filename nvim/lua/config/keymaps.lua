@@ -24,11 +24,13 @@ map("n", "<C-j>", "<C-w>j", { desc = "Move to lower window" })
 map("n", "<C-k>", "<C-w>k", { desc = "Move to upper window" })
 map("n", "<C-l>", "<C-w>l", { desc = "Move to right window" })
 
--- Window resizing
-map("n", "<C-Up>", "<cmd>resize +2<CR>", { desc = "Increase window height" })
-map("n", "<C-Down>", "<cmd>resize -2<CR>", { desc = "Decrease window height" })
-map("n", "<C-Left>", "<cmd>vertical resize -2<CR>", { desc = "Decrease window width" })
-map("n", "<C-Right>", "<cmd>vertical resize +2<CR>", { desc = "Increase window width" })
+-- Window resizing (include <M-b>/<M-f> fallback for macOS terminals that send ESC+b/f for Option+Left/Right)
+map("n", "<M-Up>", "<cmd>resize +2<CR>", { desc = "Increase window height" })
+map("n", "<M-Down>", "<cmd>resize -2<CR>", { desc = "Decrease window height" })
+map("n", "<M-Left>", "<cmd>vertical resize -2<CR>", { desc = "Decrease window width" })
+map("n", "<M-Right>", "<cmd>vertical resize +2<CR>", { desc = "Increase window width" })
+map("n", "<M-b>", "<cmd>vertical resize -2<CR>", { desc = "Decrease window width" })
+map("n", "<M-f>", "<cmd>vertical resize +2<CR>", { desc = "Increase window width" })
 
 -- Window splits
 map("n", "<leader>sv", "<C-w>v", { desc = "Split vertically" })
@@ -83,3 +85,6 @@ map("t", "<Esc><Esc>", "<C-\\><C-n>", { desc = "Exit terminal mode" })
 
 -- Lazy plugin manager shortcut
 map("n", "<leader>l", "<cmd>Lazy<CR>", { desc = "Open Lazy plugin manager" })
+
+-- Workaround for terminals (e.g. herdr) that send <M-`> instead of ` in English layout
+map({ "i", "c" }, "<M-`>", "`", { remap = true, desc = "Insert backtick" })
