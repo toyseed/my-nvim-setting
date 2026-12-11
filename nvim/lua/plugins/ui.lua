@@ -169,6 +169,7 @@ return {
       statuscolumn = { enabled = true },
       terminal = { enabled = true },
       words = { enabled = true },
+      zen = { enabled = true },
     },
     keys = {
       {
@@ -206,6 +207,13 @@ return {
           Snacks.words.jump(-vim.v.count1)
         end,
         desc = "Previous LSP reference",
+      },
+      {
+        "<leader>sz",
+        function()
+          Snacks.zen.zoom()
+        end,
+        desc = "Toggle split zoom (maximize/restore)",
       },
     },
   },
