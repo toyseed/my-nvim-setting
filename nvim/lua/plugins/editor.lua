@@ -83,7 +83,8 @@ return {
       defaults = {
         prompt_prefix = "  ",
         selection_caret = "❯ ",
-        path_display = { "smart" },
+        dynamic_preview_title = true,
+        path_display = { "filename_first" },
         file_ignore_patterns = { "node_modules/", "%.git/", ".venv/", "__pycache__/" },
         layout_config = {
           horizontal = { preview_width = 0.55 },
