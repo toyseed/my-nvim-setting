@@ -166,13 +166,15 @@ VS Code 스타일의 좌측 사이드바 파일 트리입니다. 현재 편집 �
 | `<leader>f/` | 현재 파일 내 퍼지 검색 |
 | `<leader>fs` / `<leader>fS` | 현재 파일 심볼(함수·클래스) / 워크스페이스 전체 심볼 검색 |
 | `<leader>fd` | 프로젝트 전체 진단(에러·경고) 검색 |
+| `<leader>fq` | Quickfix 목록 퍼지 검색 |
+| `<leader>gs` | Git 변경 파일(Modified/Untracked) 검색 |
 | `<leader>fk` / `<leader>fh` | 등록된 단축키 검색 / Neovim 도움말 검색 |
 
 **Telescope 팝업 내부 조작**:
 - `<C-n>` / `<C-p>` 또는 `↓` / `↑`: 항목 이동
 - `<CR>`: 현재 창에 열기
 - `<C-v>` / `<C-x>` / `<C-t>`: 수직 분할 / 수평 분할 / 새 탭으로 열기
-- `<C-q>`: 검색 결과 전체를 **Quickfix 목록**으로 보내기 (`<leader>xq`로 Trouble에서 확인 가능)
+- `<C-q>`: 검색 결과 전체를 **Quickfix 목록**으로 보내기 (`<leader>xq`, `:copen`, `<leader>fq`로 확인 · Quickfix 창에서 `dd` / Visual `d`로 완료 항목 삭제)
 
 ---
 
@@ -263,6 +265,8 @@ VS Code 스타일의 좌측 사이드바 파일 트리입니다. 현재 편집 �
 | `<leader>xt` / `<leader>ft` | `TODO` / `FIXME` / `HACK` / `NOTE` 주석 목록 (Trouble / Telescope) |
 | `]t` / `[t` | 다음 / 이전 TODO 주석으로 점프 |
 
+> **Quickfix 정리**: 기본 Quickfix/Location 창(`:copen` 등)에서 `dd`(Normal) 또는 `d`(Visual 선택)로 확인이 끝난 항목을 목록에서 바로 삭제할 수 있습니다.
+
 ---
 
 ### 2.7 편집 가속 · 점프 · 멀티커서 — `flash` · `vim-visual-multi` · `mini.surround` · `ts-comments` · `autopairs` · `autotag`
@@ -315,6 +319,7 @@ VS Code의 `Cmd+D`처럼 같은 단어를 하나씩 추가 선택해 한 번에 
 #### 2) 전체 Git 워크플로우 (`lazygit`) & 정밀 Diff (`diffview.nvim`)
 | 단축키 | 동작 |
 |---|---|
+| `<leader>gs` | Git 변경 파일 목록 검색·미리보기 (Telescope `git_status`) |
 | `<leader>gg` | **Lazygit** 플로팅 창 열기 (스테이징, 커밋, 브랜치, 리베이스, 푸시 모두 TUI로 처리) |
 | `<leader>gl` | Lazygit 커밋 로그 바로 열기 |
 | `<leader>gd` / `<leader>gD` | **Diffview** 나란히 비교 화면 열기 / 닫기 (PR 리뷰·충돌 해결에 최적) |
@@ -407,6 +412,8 @@ VS Code와 같은 브레이크포인트·스텝 실행·변수 감시·인라인
 | 변수/컴포넌트 이름을 프로젝트 전체에서 안전하게 변경 | 심볼 위에서 `<leader>cr` → 새 이름 입력 → `<CR>` |
 | 에러가 난 곳들만 빠르게 순회하며 고치기 | `<leader>xx` (전체 목록) 또는 `]d` → `<leader>ca` (자동 수정) |
 | 파일 일부 변경분만 골라서 커밋하기 | `]h` → `<leader>ghp`(확인) → `<leader>ghs`(스테이징) → `<leader>gg`(Lazygit 커밋) |
+| Git 변경 파일만 빠르게 찾아 열기 | `<leader>gs` → 파일 선택 → `<CR>` |
+| 검색 결과·변경 파일을 체크리스트처럼 순회하며 정리하기 | `<leader>fg` / `<leader>gs` → `<C-q>`(Quickfix 전송) → `:copen`에서 확인 후 `dd`(Visual `d`)로 제거 (또는 `<leader>fq`로 재검색) |
 | 실패한 단위 테스트에 브레이크포인트 걸고 원인 추적 | 실패 의심 줄에서 `<leader>db` → 테스트 함수로 이동 → `<leader>td` |
 | 화면 안의 원하는 위치로 바로 점프하기 | `s` → 찾을 글자 입력 → 표시된 라벨 키 입력 (`flash.nvim`) |
 | 같은 단어를 여러 개 골라 한 번에 수정하기 | 단어 위에서 `<C-n>` 반복(`q`로 건너뛰기) → `c`로 수정 → `<Esc>` (`vim-visual-multi`) |
