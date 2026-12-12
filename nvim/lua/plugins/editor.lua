@@ -76,6 +76,8 @@ return {
       { "<leader>fs", "<cmd>Telescope lsp_document_symbols<CR>", desc = "Document symbols" },
       { "<leader>fS", "<cmd>Telescope lsp_dynamic_workspace_symbols<CR>", desc = "Workspace symbols" },
       { "<leader>f/", "<cmd>Telescope current_buffer_fuzzy_find<CR>", desc = "Search in current buffer" },
+      { "<leader>fq", "<cmd>Telescope quickfix<CR>", desc = "Search quickfix list" },
+      { "<leader>gs", "<cmd>Telescope git_status<CR>", desc = "Git changed files (Telescope)" },
     },
     opts = {
       defaults = {

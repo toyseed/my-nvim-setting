@@ -70,6 +70,49 @@ vim.api.nvim_create_autocmd("FileType", {
   end,
 })
 
+-- Delete reviewed entries from Quickfix / Location list with 'dd' (normal) or 'd' (visual)
+vim.api.nvim_create_autocmd("FileType", {
+  group = augroup("qf_delete_item"),
+  pattern = "qf",
+  callback = function(event)
+    local function remove_qf_items(first, last)
+      local wininfo = vim.fn.getwininfo(vim.fn.win_getid())[1]
+      local is_loclist = wininfo and wininfo.loclist == 1
+      local items = is_loclist and vim.fn.getloclist(0) or vim.fn.getqflist()
+      if #items == 0 then
+        return
+      end
+      for i = last, first, -1 do
+        table.remove(items, i)
+      end
+      if is_loclist then
+        vim.fn.setloclist(0, {}, "r", { items = items })
+      else
+        vim.fn.setqflist({}, "r", { items = items })
+      end
+      if #items > 0 then
+        local next_line = math.min(first, #items)
+        pcall(vim.api.nvim_win_set_cursor, 0, { next_line, 0 })
+      end
+    end
+
+    vim.keymap.set("n", "dd", function()
+      local line = vim.fn.line(".")
+      remove_qf_items(line, line)
+    end, { buffer = event.buf, silent = true, desc = "Remove item from quickfix list" })
+
+    vim.keymap.set("x", "d", function()
+      local start_line = vim.fn.line("v")
+      local end_line = vim.fn.line(".")
+      if start_line > end_line then
+        start_line, end_line = end_line, start_line
+      end
+      remove_qf_items(start_line, end_line)
+      vim.api.nvim_feedkeys(vim.api.nvim_replace_termcodes("<Esc>", true, false, true), "n", false)
+    end, { buffer = event.buf, silent = true, desc = "Remove selected items from quickfix list" })
+  end,
+})
+
 -- Language-specific indentation
 vim.api.nvim_create_autocmd("FileType", {
   group = augroup("python_indent"),
