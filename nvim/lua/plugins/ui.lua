@@ -32,6 +32,7 @@ return {
         },
         neotest = true,
         neotree = true,
+        render_markdown = true,
         snacks = true,
         telescope = { enabled = true },
         treesitter = true,
