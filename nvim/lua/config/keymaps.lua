@@ -88,3 +88,38 @@ map("n", "<leader>l", "<cmd>Lazy<CR>", { desc = "Open Lazy plugin manager" })
 
 -- Workaround for terminals (e.g. herdr) that send <M-`> instead of ` in English layout
 map({ "i", "c" }, "<M-`>", "`", { remap = true, desc = "Insert backtick" })
+
+-- Copy @relative/path:line (or :start-end in visual mode) to clipboard for coding agents
+local function copy_agent_ref(is_visual)
+  local path = vim.fn.expand("%:.")
+  if path == "" then
+    vim.notify("No file path for current buffer", vim.log.levels.WARN)
+    return
+  end
+
+  local ref
+  if is_visual then
+    local start_line = vim.fn.line("v")
+    local end_line = vim.fn.line(".")
+    if start_line > end_line then
+      start_line, end_line = end_line, start_line
+    end
+    ref = start_line == end_line and string.format("@%s:%d", path, start_line)
+      or string.format("@%s:%d-%d", path, start_line, end_line)
+    vim.api.nvim_feedkeys(vim.api.nvim_replace_termcodes("<Esc>", true, false, true), "n", false)
+  else
+    ref = string.format("@%s:%d", path, vim.fn.line("."))
+  end
+
+  vim.fn.setreg("+", ref)
+  vim.fn.setreg('"', ref)
+  vim.notify("Copied: " .. ref, vim.log.levels.INFO)
+end
+
+map("n", "<leader>ay", function()
+  copy_agent_ref(false)
+end, { desc = "Copy @file:line for AI agent" })
+
+map("x", "<leader>ay", function()
+  copy_agent_ref(true)
+end, { desc = "Copy @file:start-end for AI agent" })

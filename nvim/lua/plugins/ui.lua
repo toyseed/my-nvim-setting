@@ -292,6 +292,7 @@ return {
     opts = {
       preset = "modern",
       spec = {
+        { "<leader>a", group = "AI / Agent" },
         { "<leader>b", group = "Buffer" },
         { "<leader>c", group = "Code / LSP" },
         { "<leader>d", group = "Debug (DAP)" },
