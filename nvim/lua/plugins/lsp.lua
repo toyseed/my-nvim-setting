@@ -305,6 +305,16 @@ return {
         vim.api.nvim_feedkeys(termcodes, "n", false)
       end
 
+      -- Drop the preview keys once no preview window uses the buffer.
+      local function release(buf)
+        if not vim.api.nvim_buf_is_valid(buf) or vim.tbl_contains(vim.tbl_values(preview_wins), buf) then
+          return
+        end
+        for _, lhs in ipairs(preview_keys) do
+          pcall(vim.keymap.del, "n", lhs, { buffer = buf })
+        end
+      end
+
       local function open_from_preview(buf, split_cmd, fallback_key)
         local cur_win = vim.api.nvim_get_current_win()
         if not preview_wins[cur_win] then
@@ -337,7 +347,25 @@ return {
           provider = "telescope",
         },
         post_open_hook = function(buf, win)
+          local previous = preview_wins[win]
           preview_wins[win] = buf
+          if previous ~= buf then
+            if previous then
+              release(previous)
+            else
+              -- goto-preview's close hook also fires for a live preview when any
+              -- other window closes or focus leaves, so watch this window itself.
+              vim.api.nvim_create_autocmd("WinClosed", {
+                pattern = tostring(win),
+                once = true,
+                callback = function()
+                  local last = preview_wins[win]
+                  preview_wins[win] = nil
+                  release(last)
+                end,
+              })
+            end
+          end
 
           local map = function(lhs, rhs, desc)
             vim.keymap.set("n", lhs, rhs, { buffer = buf, silent = true, desc = desc })
@@ -360,21 +388,6 @@ return {
             end
             vim.api.nvim_win_close(cur_win, true)
           end, "Preview: Close window")
-        end,
-        post_close_hook = function(buf, win)
-          preview_wins[win] = nil
-
-          for _, open_buf in pairs(preview_wins) do
-            if open_buf == buf then
-              return
-            end
-          end
-
-          if vim.api.nvim_buf_is_valid(buf) then
-            for _, lhs in ipairs(preview_keys) do
-              pcall(vim.keymap.del, "n", lhs, { buffer = buf })
-            end
-          end
         end,
       }
     end,
