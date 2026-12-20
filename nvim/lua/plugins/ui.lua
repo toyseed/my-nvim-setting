@@ -18,6 +18,10 @@ return {
         dap = true,
         dap_ui = true,
         diffview = true,
+        dropbar = {
+          enabled = true,
+          color_mode = true,
+        },
         gitsigns = true,
         mason = true,
         mini = { enabled = true },
@@ -286,6 +290,36 @@ return {
     },
   },
 
+  -- IDE-style winbar breadcrumbs (file path + LSP/Treesitter symbol hierarchy)
+  {
+    "Bekaboo/dropbar.nvim",
+    event = { "BufReadPost", "BufNewFile" },
+    opts = {},
+    keys = {
+      {
+        "<leader>;",
+        function()
+          require("dropbar.api").pick()
+        end,
+        desc = "Pick symbols in winbar (breadcrumbs)",
+      },
+      {
+        "[;",
+        function()
+          require("dropbar.api").goto_context_start()
+        end,
+        desc = "Go to start of current context",
+      },
+      {
+        "];",
+        function()
+          require("dropbar.api").select_next_context()
+        end,
+        desc = "Select next context",
+      },
+    },
+  },
+
   -- Keymap discovery popup
   {
     "folke/which-key.nvim",
@@ -300,6 +334,7 @@ return {
         { "<leader>f", group = "Find / Search" },
         { "<leader>g", group = "Git" },
         { "<leader>gh", group = "Git Hunks" },
+        { "<leader>i", group = "InstantMate" },
         { "<leader>s", group = "Splits" },
         { "<leader>t", group = "Test (Neotest)" },
         { "<leader>u", group = "UI / Toggle" },
@@ -313,6 +348,21 @@ return {
   {
     "sphamba/smear-cursor.nvim",
     event = "VeryLazy",
-    opts = {},
+    opts = {
+      -- Avoid frozen smear trails during cmdline live previews (e.g. :IncRename / :%s)
+      smear_to_cmd = false,
+    },
+    config = function(_, opts)
+      require("smear_cursor").setup(opts)
+      vim.api.nvim_create_autocmd("CmdlineEnter", {
+        group = vim.api.nvim_create_augroup("ide_smear_cursor_cmdline", { clear = true }),
+        callback = function()
+          local ok, animation = pcall(require, "smear_cursor.animation")
+          if ok and animation.target_position then
+            animation.jump(animation.target_position[1], animation.target_position[2])
+          end
+        end,
+      })
+    end,
   },
 }

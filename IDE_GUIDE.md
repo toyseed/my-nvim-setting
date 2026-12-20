@@ -19,7 +19,7 @@
 2. [Part 2. 설치된 IDE 플러그인별 사용 가이드](#part-2-설치된-ide-플러그인별-사용-가이드)
    - [2.1 파일 탐색기 — `neo-tree.nvim`](#21-파일-탐색기--neo-treenvim)
    - [2.2 프로젝트 검색 — `telescope.nvim` + `fzf-native`](#22-프로젝트-검색--telescopenvim--fzf-native)
-   - [2.3 코드 분석 · 리팩토링 — `nvim-lspconfig` + `mason.nvim` + `goto-preview`](#23-코드-분석--리팩토링--nvim-lspconfig--masonnvim--goto-preview)
+   - [2.3 코드 분석 · 리팩토링 — `nvim-lspconfig` + `mason.nvim` + `goto-preview` + `tiny-code-action` + `inc-rename`](#23-코드-분석--리팩토링--nvim-lspconfig--masonnvim--goto-preview--tiny-code-action--inc-rename)
    - [2.4 자동완성 & 스니펫 — `blink.cmp` + `friendly-snippets`](#24-자동완성--스니펫--blinkcmp--friendly-snippets)
    - [2.5 포매팅 & 린팅 — `conform.nvim` + `nvim-lint`](#25-포매팅--린팅--conformnvim--nvim-lint)
    - [2.6 진단 패널 · 심볼 아웃라인 · TODO — `trouble.nvim` + `todo-comments.nvim`](#26-진단-패널--심볼-아웃라인--todo--troublenvim--todo-commentsnvim)
@@ -28,7 +28,7 @@
    - [2.9 디버거 — `nvim-dap` + `nvim-dap-ui`](#29-디버거--nvim-dap--nvim-dap-ui)
    - [2.10 테스트 러너 — `neotest`](#210-테스트-러너--neotest)
    - [2.11 UI · 테마 · 커서 · 한영 전환 · 버퍼 탭 · 플러그인 관리](#211-ui--테마--커서--한영-전환--버퍼-탭--플러그인-관리)
-3. [Part 3. 언어별(TS/React/Vue · Python · Ruby) 실전 팁](#part-3-언어별tsreactvue--python--ruby-실전-팁)
+3. [Part 3. 언어별(TS/React/Vue · Python · Ruby · Dart) 실전 팁](#part-3-언어별tsreactvue--python--ruby--dart-실전-팁)
 4. [Part 4. 상황별 빠른 레시피](#part-4-상황별-빠른-레시피)
 
 ---
@@ -178,9 +178,9 @@ VS Code 스타일의 좌측 사이드바 파일 트리입니다. 현재 편집 �
 
 ---
 
-### 2.3 코드 분석 · 리팩토링 — `nvim-lspconfig` + `mason.nvim` + `goto-preview`
+### 2.3 코드 분석 · 리팩토링 — `nvim-lspconfig` + `mason.nvim` + `goto-preview` + `tiny-code-action` + `inc-rename`
 
-파일을 열면 언어별 LSP가 자동 실행됩니다. (`vtsls`, `vue_ls`, `eslint`, `tailwindcss`, `html`, `cssls`, `jsonls`, `basedpyright`, `ruff`, `ruby_lsp`, `lua_ls`, `marksman`)
+파일을 열면 언어별 LSP가 자동 실행됩니다. (`vtsls`, `vue_ls`, `eslint`, `tailwindcss`, `html`, `cssls`, `jsonls`, `basedpyright`, `ruff`, `ruby_lsp`, `dartls`, `lua_ls`, `marksman`)
 
 | 단축키 | 동작 |
 |---|---|
@@ -191,8 +191,8 @@ VS Code 스타일의 좌측 사이드바 파일 트리입니다. 현재 편집 �
 | `gy` | 타입 정의로 이동 |
 | `K` | 커서 심볼의 타입·문서 호버 팝업 (한 번 더 `K`를 누르면 팝업 내부로 들어가 스크롤 가능) |
 | `gK` | 함수 파라미터 시그니처 도움말 |
-| `<leader>ca` | **코드 액션** (자동 import, Quick Fix, 리팩토링 제안 — Visual 선택에서도 동작) |
-| `<leader>cr` | **심볼 이름 일괄 변경 (Rename)** (프로젝트 전체 파일에 안전하게 반영) |
+| `<leader>ca` | **코드 액션 (diff 미리보기)** (`tiny-code-action.nvim` + Telescope — 자동 import, Quick Fix, 리팩토링 변경 사항을 미리보며 적용, Visual 선택 지원) |
+| `<leader>cr` | **심볼 이름 일괄 변경 (실시간 인라인 미리보기)** (`inc-rename.nvim` — 입력하면서 변경될 위치가 실시간 하이라이트됨) |
 | `<leader>ci` | Inlay Hints(타입·파라미터 인라인 힌트) 토글 |
 | `]]` / `[[` | 현재 파일 내 동일 심볼 참조 다음 / 이전으로 점프 (`snacks.words`) |
 | `<leader>cd` | 현재 줄 에러/경고 상세 메시지 팝업 |
@@ -241,8 +241,9 @@ VS Code 스타일의 좌측 사이드바 파일 트리입니다. 현재 편집 �
   - HTML / CSS / JSON / YAML / Markdown → 자동 적용 비활성화 (`<leader>cf`로 Prettier 수동 실행 가능)
   - Python → `ruff_organize_imports` + `ruff_format`
   - Ruby → `rubocop`
+  - Dart → `dart_format` (`dart format`)
   - Lua → `stylua`
-- **린팅**: TS/JS/Vue는 `eslint` LSP, Python은 `ruff` LSP, Ruby는 `nvim-lint`(`rubocop`)가 백그라운드에서 자동 진단합니다.
+- **린팅**: TS/JS/Vue는 `eslint` LSP, Python은 `ruff` LSP, Ruby는 `nvim-lint`(`rubocop`), Dart는 `dartls` LSP(Dart Analyzer)가 백그라운드에서 자동 진단합니다.
 
 | 단축키 / 명령 | 동작 |
 |---|---|
@@ -261,6 +262,7 @@ VS Code 스타일의 좌측 사이드바 파일 트리입니다. 현재 편집 �
 | `<leader>xx` | **프로젝트 전체 에러/경고 패널** 토글 |
 | `<leader>xX` | **현재 파일 에러/경고 패널** 토글 |
 | `<leader>cs` | **현재 파일 심볼 아웃라인** (함수/클래스/메서드 트리) 토글 |
+| `<leader>cI` / `<leader>cO` | **Call Hierarchy** — 현재 함수를 호출하는 곳(Incoming) / 현재 함수가 호출하는 곳(Outgoing) 트리 토글 |
 | `<leader>xq` | Quickfix 목록 패널 토글 |
 | `<leader>xt` / `<leader>ft` | `TODO` / `FIXME` / `HACK` / `NOTE` 주석 목록 (Trouble / Telescope) |
 | `]t` / `[t` | 다음 / 이전 TODO 주석으로 점프 |
@@ -351,7 +353,7 @@ VS Code와 같은 브레이크포인트·스텝 실행·변수 감시·인라인
 ### 2.10 테스트 러너 — `neotest`
 
 에디터 안에서 바로 테스트를 실행하고 통과/실패 아이콘과 실패 원인을 인라인으로 확인합니다.  
-지원 러너: **Vitest**, **Jest**, **Pytest**, **RSpec**, **Minitest**
+지원 러너: **Vitest**, **Jest**, **Pytest**, **RSpec**, **Minitest**, **Dart (`dart test`)**
 
 | 단축키 | 동작 |
 |---|---|
@@ -377,12 +379,13 @@ VS Code와 같은 브레이크포인트·스텝 실행·변수 감시·인라인
 | `<leader>bl` / `<leader>bh` | 현재 버퍼 기준 오른쪽 / 왼쪽 버퍼 모두 닫기 |
 | `<leader>un` / `<leader>uN` | 알림(Notification) 히스토리 보기 / 현재 알림 닫기 |
 | `<leader>l` | **Lazy.nvim** 플러그인 관리자 열기 (로딩 속도 프로파일링, 상태 확인) |
+| `<leader>;` / `[;` / `];` | **상단 Breadcrumbs (`dropbar.nvim`)** — winbar 심볼 인터랙티브 피커 / 현재 컨텍스트 시작점 이동 / 다음 컨텍스트 선택 |
 | **커서 잔상 (`smear-cursor.nvim`)** | 자동 동작 — `flash.nvim` 점프나 창 전환 시 커서 이동 궤적을 부드럽게 표시해 위치 가시성 향상 |
 | **자동 영문 전환 (`im-select.nvim`)** | 자동 동작 — macOS에서 Insert/Cmdline 모드를 벗어나거나 창 포커스를 되찾으면 입력기를 영문(`ABC`)으로 자동 전환 (`im-select` 또는 `macism` 필요) |
 
 ---
 
-## Part 3. 언어별(TS/React/Vue · Python · Ruby) 실전 팁
+## Part 3. 언어별(TS/React/Vue · Python · Ruby · Dart) 실전 팁
 
 ### TypeScript / JavaScript / React / Vue
 - **의존성 추적**: React(`.tsx`/`.jsx`)와 Vue(`.vue`) 컴포넌트 태그나 `import` 위에서 `gd`를 누르면 해당 컴포넌트 파일로 바로 이동하고, `<C-o>`로 원래 파일로 복귀합니다.
@@ -399,6 +402,11 @@ VS Code와 같은 브레이크포인트·스텝 실행·변수 감시·인라인
 - **프로젝트 버전 우선 (`PATH = "append"`)**: Mason 도구가 PATH 뒤에 붙기 때문에, 프로젝트에 `rbenv`/`mise` + `Gemfile`로 설치된 `ruby-lsp`, `rubocop`이 있으면 프로젝트 버전을 우선 사용합니다.
 - **디버깅 준비**: Ruby 디버거(`rdbg`)를 쓰려면 `gem install debug` 또는 `Gemfile`에 `gem "debug"`가 포함되어 있어야 합니다.
 - **테스트**: RSpec(`*_spec.rb`)과 Minitest(`*_test.rb`) 모두 `<leader>tn` / `<leader>tf`로 바로 실행됩니다.
+
+### Dart
+- **SDK 내장 툴체인**: `PATH`에 `dart`가 있으면 `dartls`(LSP/진단/자동 import), `dart_format`(저장 시 자동 포매팅), `dart debug_adapter`(DAP 디버깅), `dart test`(`neotest-dart`)가 별도 Mason 설치 없이 바로 동작합니다.
+- **디버깅**: `<leader>db`로 브레이크포인트를 찍고 `<leader>dc`(`<F5>`)를 누르면 현재 파일 또는 `bin/main.dart`를 실행해 디버깅할 수 있습니다.
+- **테스트**: `test/*_test.dart` 파일에서 `<leader>tn` / `<leader>tf`로 테스트를 실행하고 `<leader>td`로 브레이크포인트 디버깅을 시작할 수 있습니다 (`dartls` outline 연동 활성화).
 
 ---
 

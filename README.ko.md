@@ -5,7 +5,7 @@
 macOS 환경에서 개발자용 IDE로 사용하기 위한 **재실행 가능하고 다른 Mac에서도 그대로 재현 가능한** 모듈형 Neovim 설정 저장소입니다.
 
 - **대상 OS**: macOS (Homebrew + `Brewfile`)
-- **지원 언어 스택**: TypeScript / JavaScript / React / Vue / Web (HTML, CSS, JSON, Tailwind), Python, Ruby (+ Lua, YAML, Markdown)
+- **지원 언어 스택**: TypeScript / JavaScript / React / Vue / Web (HTML, CSS, JSON, Tailwind), Python, Ruby, Dart (+ Lua, YAML, Markdown)
 - **플러그인 아키텍처**: `lazy.nvim` 기반 직접 구성 모듈형 (`nvim/lazy-lock.json`으로 플러그인 커밋 고정)
 - **검증 환경**: Neovim `0.12.x` (`vim.lsp.config` / `vim.lsp.enable` 네이티브 API 기반)
 
@@ -15,7 +15,7 @@ macOS 환경에서 개발자용 IDE로 사용하기 위한 **재실행 가능하
 
 ### 1. 사전 준비
 - [Homebrew](https://brew.sh/) 설치
-- 개발 언어 런타임 설치 (필요한 스택에 따라 `node`/`npm`, `python3`, `ruby` — `nvm`, `pyenv`/`uv`, `rbenv`/`mise` 등 권장)
+- 개발 언어 런타임 설치 (필요한 스택에 따라 `node`/`npm`, `python3`, `ruby`, `dart` — `nvm`, `pyenv`/`uv`, `rbenv`/`mise` 등 권장)
 
 ### 2. 저장소 복제 및 설치 스크립트 실행
 
@@ -83,15 +83,15 @@ cd ~/Developer/Settings/nvim
         │   ├── autocmds.lua   # 파일타입별 들여쓰기 등 오토커맨드
         │   └── lazy.lua       # lazy.nvim 부트스트랩
         └── plugins/
-            ├── ui.lua         # Catppuccin, Lualine, Bufferline, Snacks, Which-Key
+            ├── ui.lua         # Catppuccin, Lualine, Bufferline, Dropbar, Snacks, Which-Key
             ├── editor.lua     # Neo-tree, Telescope, Trouble, Todo, Autopairs, Surround
             ├── treesitter.lua # nvim-treesitter (main), autotag
             ├── git.lua        # Gitsigns, Diffview, Lazygit
-            ├── lsp.lua        # Mason, mason-lspconfig, nvim-lspconfig, lazydev
+            ├── lsp.lua        # Mason, nvim-lspconfig, tiny-code-action, inc-rename, goto-preview, lazydev
             ├── completion.lua # blink.cmp + friendly-snippets
             ├── formatting.lua # conform.nvim + nvim-lint
-            ├── dap.lua        # nvim-dap + dap-ui (JS/TS, Python, Ruby)
-            └── test.lua       # neotest (Vitest/Jest, Pytest, RSpec/Minitest)
+            ├── dap.lua        # nvim-dap + dap-ui (JS/TS, Python, Ruby, Dart)
+            └── test.lua       # neotest (Vitest/Jest, Pytest, RSpec/Minitest, Dart)
 ```
 
 ---
@@ -103,12 +103,14 @@ cd ~/Developer/Settings/nvim
 | **TS / JS / React / Vue / Web** | `vtsls`, `vue_ls`, `html`, `cssls`, `jsonls`, `tailwindcss`, `eslint` | `prettierd` / `prettier` | `eslint` LSP | `js-debug-adapter` | `vitest`, `jest` |
 | **Python** | `basedpyright`, `ruff` | `ruff_organize_imports`, `ruff_format` | `ruff` LSP | `debugpy` | `pytest` |
 | **Ruby** | `ruby_lsp` | `rubocop` | `rubocop` | `rdbg` | `rspec`, `minitest` |
+| **Dart** | `dartls` (Dart SDK) | `dart_format` | `dartls` LSP | `dart debug_adapter` | `dart test` (`neotest-dart`) |
 | **Lua / Docs** | `lua_ls`, `marksman` | `stylua` | — | — | — |
 
 ### 언어별 참고 사항
 - **Mason 우선순위 (`PATH = "append"`)**: 프로젝트의 로컬 가상환경(`venv`, `rbenv`/`mise`, `nvm`)에 설치된 도구를 우선 사용하고, 없을 때 Mason이 설치한 도구를 자동으로 폴백합니다.
 - **Ruby 디버깅 (`rdbg`)**: Ruby 프로젝트에서 디버거를 사용하려면 `debug` gem이 필요합니다 (`gem install debug` 또는 `Gemfile`에 `gem "debug"` 추가).
 - **Python 테스트 (`pytest`)**: 프로젝트 가상환경(`venv`)이 활성화된 터미널에서 `nvim`을 실행하면 해당 환경의 `pytest`와 패키지를 자동으로 인식합니다.
+- **Dart 툴체인 (`dart`)**: `dartls`, `dart format`, `dart debug_adapter`, `dart test`가 모두 Dart SDK에 내장되어 있어 `PATH`에 `dart`만 있으면 별도 Mason 패키지 없이 바로 동작합니다.
 
 ---
 
@@ -135,12 +137,14 @@ cd ~/Developer/Settings/nvim
 | `gd` / `gD` | 정의로 이동 / 선언으로 이동 |
 | `gr` / `gI` / `gy` | 참조 찾기 / 구현으로 이동 / 타입 정의 |
 | `K` / `gK` | 호버 문서 / 시그니처 도움말 |
-| `<leader>ca` / `<leader>cr` | 코드 액션 / 심볼 이름 변경 |
+| `<leader>ca` / `<leader>cr` | 코드 액션 diff 미리보기 (`tiny-code-action`) / 실시간 인라인 심볼 이름 변경 (`inc-rename`) |
 | `<leader>cf` / `<leader>uf` | 수동 포맷 / 저장 시 자동 포맷 토글 |
 | `<leader>ub` | 라이트/다크 테마 토글 (Catppuccin Latte / Mocha) |
 | `<leader>ci` | Inlay Hints 토글 |
 | `[d` / `]d` / `<leader>xx` | 이전·다음 진단 이동 / Trouble 진단 패널 |
 | `<leader>cs` | 심볼 아웃라인 (Trouble) |
+| `<leader>cI` / `<leader>cO` | 호출 계층 Incoming / Outgoing calls (Trouble) |
+| `<leader>;` / `[;` / `];` | 상단 Breadcrumbs 심볼 피커 / 컨텍스트 시작 / 다음 컨텍스트 (`dropbar.nvim`) |
 | `<leader>cm` / `<leader>l` | Mason 도구 관리자 / Lazy 플러그인 관리자 |
 
 ### Git

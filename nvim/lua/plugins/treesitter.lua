@@ -1,6 +1,7 @@
 local parsers = {
   "bash",
   "css",
+  "dart",
   "diff",
   "dockerfile",
   "embedded_template",

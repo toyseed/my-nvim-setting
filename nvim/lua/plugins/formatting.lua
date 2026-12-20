@@ -18,6 +18,7 @@ local formatters_by_ft = {
   markdown = { "prettierd", "prettier", stop_after_first = true },
   python = { "ruff_organize_imports", "ruff_format" },
   ruby = { "rubocop" },
+  dart = { "dart_format" },
   lua = { "stylua" },
 }
 

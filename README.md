@@ -5,7 +5,7 @@
 A **re-runnable, reproducible** modular Neovim IDE configuration repository designed for macOS development environments.
 
 - **Target OS**: macOS (Homebrew + `Brewfile`)
-- **Supported Language Stacks**: TypeScript / JavaScript / React / Vue / Web (HTML, CSS, JSON, Tailwind), Python, Ruby (+ Lua, YAML, Markdown)
+- **Supported Language Stacks**: TypeScript / JavaScript / React / Vue / Web (HTML, CSS, JSON, Tailwind), Python, Ruby, Dart (+ Lua, YAML, Markdown)
 - **Plugin Architecture**: Custom modular setup powered by `lazy.nvim` (plugin commits pinned via `nvim/lazy-lock.json`)
 - **Verified Environment**: Neovim `0.12.x` (built on the native `vim.lsp.config` / `vim.lsp.enable` API)
 
@@ -15,7 +15,7 @@ A **re-runnable, reproducible** modular Neovim IDE configuration repository desi
 
 ### 1. Prerequisites
 - Install [Homebrew](https://brew.sh/)
-- Install the language runtimes you need (`node`/`npm`, `python3`, `ruby` — version managers like `nvm`, `pyenv`/`uv`, `rbenv`/`mise` are recommended)
+- Install the language runtimes you need (`node`/`npm`, `python3`, `ruby`, `dart` — version managers like `nvm`, `pyenv`/`uv`, `rbenv`/`mise` are recommended)
 
 ### 2. Clone the Repository and Run the Installer
 
@@ -83,15 +83,15 @@ Set your terminal emulator's font (iTerm2, Ghostty, Warp, Kitty, Terminal.app, e
         │   ├── autocmds.lua   # Autocommands (e.g., filetype-specific indentation)
         │   └── lazy.lua       # lazy.nvim bootstrap
         └── plugins/
-            ├── ui.lua         # Catppuccin, Lualine, Bufferline, Snacks, Which-Key
+            ├── ui.lua         # Catppuccin, Lualine, Bufferline, Dropbar, Snacks, Which-Key
             ├── editor.lua     # Neo-tree, Telescope, Trouble, Todo, Autopairs, Surround
             ├── treesitter.lua # nvim-treesitter (main), autotag
             ├── git.lua        # Gitsigns, Diffview, Lazygit
-            ├── lsp.lua        # Mason, mason-lspconfig, nvim-lspconfig, lazydev
+            ├── lsp.lua        # Mason, nvim-lspconfig, tiny-code-action, inc-rename, goto-preview, lazydev
             ├── completion.lua # blink.cmp + friendly-snippets
             ├── formatting.lua # conform.nvim + nvim-lint
-            ├── dap.lua        # nvim-dap + dap-ui (JS/TS, Python, Ruby)
-            └── test.lua       # neotest (Vitest/Jest, Pytest, RSpec/Minitest)
+            ├── dap.lua        # nvim-dap + dap-ui (JS/TS, Python, Ruby, Dart)
+            └── test.lua       # neotest (Vitest/Jest, Pytest, RSpec/Minitest, Dart)
 ```
 
 ---
@@ -103,12 +103,14 @@ Set your terminal emulator's font (iTerm2, Ghostty, Warp, Kitty, Terminal.app, e
 | **TS / JS / React / Vue / Web** | `vtsls`, `vue_ls`, `html`, `cssls`, `jsonls`, `tailwindcss`, `eslint` | `prettierd` / `prettier` | `eslint` LSP | `js-debug-adapter` | `vitest`, `jest` |
 | **Python** | `basedpyright`, `ruff` | `ruff_organize_imports`, `ruff_format` | `ruff` LSP | `debugpy` | `pytest` |
 | **Ruby** | `ruby_lsp` | `rubocop` | `rubocop` | `rdbg` | `rspec`, `minitest` |
+| **Dart** | `dartls` (Dart SDK) | `dart_format` | `dartls` LSP | `dart debug_adapter` | `dart test` (`neotest-dart`) |
 | **Lua / Docs** | `lua_ls`, `marksman` | `stylua` | — | — | — |
 
 ### Language Notes
 - **Mason PATH Priority (`PATH = "append"`)**: Tools installed in your project's local environment (`venv`, `rbenv`/`mise`, `nvm`) take precedence; Mason-installed binaries are automatically used as a fallback when absent.
 - **Ruby Debugging (`rdbg`)**: Debugging Ruby projects requires the `debug` gem (`gem install debug` or add `gem "debug"` to your `Gemfile`).
 - **Python Testing (`pytest`)**: Launch `nvim` from a terminal with your project's virtual environment (`venv`) activated so `pytest` and project packages are automatically detected.
+- **Dart Toolchain (`dart`)**: `dartls`, `dart format`, `dart debug_adapter`, and `dart test` all come bundled with the Dart SDK (`dart` in `PATH`), so no separate Mason package is required.
 
 ---
 
@@ -135,12 +137,14 @@ Press `Space` and pause briefly to view all available keymaps in the `which-key`
 | `gd` / `gD` | Go to definition / Go to declaration |
 | `gr` / `gI` / `gy` | Find references / Go to implementation / Type definition |
 | `K` / `gK` | Hover documentation / Signature help |
-| `<leader>ca` / `<leader>cr` | Code actions / Rename symbol |
+| `<leader>ca` / `<leader>cr` | Code actions with diff preview (`tiny-code-action`) / Live inline rename (`inc-rename`) |
 | `<leader>cf` / `<leader>uf` | Format buffer / Toggle format-on-save |
 | `<leader>ub` | Toggle light/dark theme (Catppuccin Latte / Mocha) |
 | `<leader>ci` | Toggle inlay hints |
 | `[d` / `]d` / `<leader>xx` | Previous/Next diagnostic / Trouble diagnostics panel |
 | `<leader>cs` | Symbol outline (Trouble) |
+| `<leader>cI` / `<leader>cO` | Incoming / Outgoing call hierarchy (Trouble) |
+| `<leader>;` / `[;` / `];` | Winbar breadcrumbs picker / Context start / Next context (`dropbar.nvim`) |
 | `<leader>cm` / `<leader>l` | Open Mason / Open Lazy plugin manager |
 
 ### Git

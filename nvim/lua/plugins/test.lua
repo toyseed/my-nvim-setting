@@ -6,12 +6,13 @@ return {
       "nvim-lua/plenary.nvim",
       "antoinemadec/FixCursorHold.nvim",
       "nvim-treesitter/nvim-treesitter",
-      -- Language test adapters (TS/JS, Python, Ruby)
+      -- Language test adapters (TS/JS, Python, Ruby, Dart)
       "marilari88/neotest-vitest",
       "nvim-neotest/neotest-jest",
       "nvim-neotest/neotest-python",
       "olimorris/neotest-rspec",
       "zidhuss/neotest-minitest",
+      "sidlatau/neotest-dart",
     },
     keys = {
       {
@@ -91,6 +92,10 @@ return {
           }),
           require("neotest-rspec"),
           require("neotest-minitest"),
+          require("neotest-dart")({
+            command = "dart",
+            use_lsp = true,
+          }),
         },
         status = { virtual_text = true },
         output = { open_on_run = false },

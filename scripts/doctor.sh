@@ -41,8 +41,8 @@ for cmd in nvim git rg fd fzf lazygit tree-sitter im-select; do
 done
 
 echo ""
-echo "[3/4] Language Runtimes (TS/JS, Python, Ruby)"
-for cmd in node npm python3 ruby; do
+echo "[3/4] Language Runtimes (TS/JS, Python, Ruby, Dart)"
+for cmd in node npm python3 ruby dart; do
   if command -v "$cmd" >/dev/null 2>&1; then
     pass "$cmd ($(command -v "$cmd"))"
   else

@@ -182,6 +182,26 @@ return {
         },
       })
 
+      -- Dart: dartls (bundled with Dart SDK, not managed by Mason)
+      if vim.fn.executable("dart") == 1 then
+        vim.lsp.config("dartls", {
+          init_options = {
+            closingLabels = true,
+            outline = true,
+            onlyAnalyzeProjectsWithOpenFiles = true,
+            suggestFromUnimportedLibraries = true,
+          },
+          settings = {
+            dart = {
+              completeFunctionCalls = true,
+              showTodos = true,
+              updateImportsOnRename = true,
+            },
+          },
+        })
+        vim.lsp.enable("dartls")
+      end
+
       -- Lua
       vim.lsp.config("lua_ls", {
         settings = {
@@ -214,8 +234,13 @@ return {
           map("n", "gy", "<cmd>Telescope lsp_type_definitions<CR>", "Go to type definition")
           map("n", "K", vim.lsp.buf.hover, "Hover documentation")
           map("n", "gK", vim.lsp.buf.signature_help, "Signature help")
-          map({ "n", "v" }, "<leader>ca", vim.lsp.buf.code_action, "Code action")
-          map("n", "<leader>cr", vim.lsp.buf.rename, "Rename symbol")
+          map({ "n", "x" }, "<leader>ca", function()
+            require("tiny-code-action").code_action()
+          end, "Code action")
+          vim.keymap.set("n", "<leader>cr", function()
+            require("inc_rename")
+            return ":IncRename " .. vim.fn.expand("<cword>")
+          end, { buffer = event.buf, expr = true, desc = "LSP: Rename symbol" })
           map("n", "<leader>cl", "<cmd>checkhealth vim.lsp<CR>", "LSP status / health")
 
           local client = vim.lsp.get_client_by_id(event.data.client_id)
@@ -244,6 +269,28 @@ return {
         end,
       })
     end,
+  },
+
+  -- Code actions with live diff preview via Telescope
+  {
+    "rachartier/tiny-code-action.nvim",
+    event = "LspAttach",
+    dependencies = {
+      "nvim-lua/plenary.nvim",
+      "nvim-telescope/telescope.nvim",
+    },
+    opts = {
+      backend = "vim",
+      picker = "telescope",
+    },
+  },
+
+  -- Live incremental LSP symbol rename preview
+  {
+    "smjonas/inc-rename.nvim",
+    event = "LspAttach",
+    cmd = "IncRename",
+    opts = {},
   },
 
   -- Floating preview windows for LSP definitions, implementations, types & references

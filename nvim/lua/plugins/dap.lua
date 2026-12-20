@@ -78,6 +78,31 @@ return {
       -- Ruby (rdbg)
       require("dap-ruby").setup()
 
+      -- Dart (built-in SDK debug adapter)
+      if vim.fn.executable("dart") == 1 then
+        dap.adapters.dart = {
+          type = "executable",
+          command = "dart",
+          args = { "debug_adapter" },
+        }
+        dap.configurations.dart = {
+          {
+            type = "dart",
+            request = "launch",
+            name = "Launch current file (Dart)",
+            program = "${file}",
+            cwd = "${workspaceFolder}",
+          },
+          {
+            type = "dart",
+            request = "launch",
+            name = "Launch bin/main.dart (Dart)",
+            program = "${workspaceFolder}/bin/main.dart",
+            cwd = "${workspaceFolder}",
+          },
+        }
+      end
+
       -- TypeScript / JavaScript (js-debug-adapter via Mason)
       local js_debug_path = vim.fn.stdpath("data")
         .. "/mason/packages/js-debug-adapter/js-debug/src/dapDebugServer.js"

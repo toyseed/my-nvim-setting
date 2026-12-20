@@ -112,6 +112,8 @@ return {
       { "<leader>xx", "<cmd>Trouble diagnostics toggle<CR>", desc = "Workspace diagnostics (Trouble)" },
       { "<leader>xX", "<cmd>Trouble diagnostics toggle filter.buf=0<CR>", desc = "Buffer diagnostics (Trouble)" },
       { "<leader>cs", "<cmd>Trouble symbols toggle focus=false<CR>", desc = "Symbols outline (Trouble)" },
+      { "<leader>cI", "<cmd>Trouble lsp_incoming_calls toggle<CR>", desc = "Incoming calls (Trouble)" },
+      { "<leader>cO", "<cmd>Trouble lsp_outgoing_calls toggle<CR>", desc = "Outgoing calls (Trouble)" },
       { "<leader>xq", "<cmd>Trouble qflist toggle<CR>", desc = "Quickfix list (Trouble)" },
     },
   },
