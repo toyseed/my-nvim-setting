@@ -28,6 +28,7 @@
    - [2.9 디버거 — `nvim-dap` + `nvim-dap-ui`](#29-디버거--nvim-dap--nvim-dap-ui)
    - [2.10 테스트 러너 — `neotest`](#210-테스트-러너--neotest)
    - [2.11 UI · 테마 · 커서 · 한영 전환 · 버퍼 탭 · 플러그인 관리](#211-ui--테마--커서--한영-전환--버퍼-탭--플러그인-관리)
+   - [2.12 Markdown · AI 코딩 에이전트 연동 — `render-markdown` · `markdown-preview` · `instant-mate`](#212-markdown--ai-코딩-에이전트-연동--render-markdown--markdown-preview--instant-mate)
 3. [Part 3. 언어별(TS/React/Vue · Python · Ruby · Dart) 실전 팁](#part-3-언어별tsreactvue--python--ruby--dart-실전-팁)
 4. [Part 4. 상황별 빠른 레시피](#part-4-상황별-빠른-레시피)
 
@@ -383,6 +384,19 @@ VS Code와 같은 브레이크포인트·스텝 실행·변수 감시·인라인
 | `<leader>;` / `[;` / `];` | **상단 Breadcrumbs (`dropbar.nvim`)** — winbar 심볼 인터랙티브 피커 / 현재 컨텍스트 시작점 이동 / 다음 컨텍스트 선택 |
 | **커서 잔상 (`smear-cursor.nvim`)** | 자동 동작 — `flash.nvim` 점프나 창 전환 시 커서 이동 궤적을 부드럽게 표시해 위치 가시성 향상 |
 | **자동 영문 전환 (`im-select.nvim`)** | 자동 동작 — macOS에서 Insert/Cmdline 모드를 벗어나거나 창 포커스를 되찾으면 입력기를 영문(`ABC`)으로 자동 전환 (`im-select` 또는 `macism` 필요) |
+
+---
+
+### 2.12 Markdown · AI 코딩 에이전트 연동 — `render-markdown` · `markdown-preview` · `instant-mate`
+
+| 단축키 | 모드 | 동작 |
+|---|---|---|
+| `<leader>um` | Normal | Markdown 인버퍼 렌더링 토글 (`render-markdown.nvim` — 제목, 표, 체크박스, 코드블록 시각화) |
+| `<leader>cp` | Normal (`markdown`) | 브라우저에서 Markdown 실시간 프리뷰 열기/닫기 (`markdown-preview.nvim`) |
+| `<leader>im` | Normal / Visual | **InstantMate** 읽기 전용 AI Q&A 사이드 패널 열기 / 포커스 / 선택 영역 첨부 (`instant-mate.nvim`) |
+| `<leader>iM` | Normal / Visual | InstantMate 에이전트 선택 |
+| `<leader>iq` | Normal | InstantMate 세션 닫기 |
+| `<leader>ay` | Normal / Visual | 외부 코딩 에이전트용 `@상대경로:줄번호` (Visual 모드: `@상대경로:시작-끝`) 클립보드 복사 |
 
 ---
 

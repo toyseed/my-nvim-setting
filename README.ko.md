@@ -1,13 +1,13 @@
 # Neovim IDE Setup (macOS)
 
-**한국어** | [English](README.md)
+**한국어** | [English](README.md) | [실전 사용 가이드](IDE_GUIDE.md)
 
 macOS 환경에서 개발자용 IDE로 사용하기 위한 **재실행 가능하고 다른 Mac에서도 그대로 재현 가능한** 모듈형 Neovim 설정 저장소입니다.
 
 - **대상 OS**: macOS (Homebrew + `Brewfile`)
 - **지원 언어 스택**: TypeScript / JavaScript / React / Vue / Web (HTML, CSS, JSON, Tailwind), Python, Ruby, Dart (+ Lua, YAML, Markdown)
 - **플러그인 아키텍처**: `lazy.nvim` 기반 직접 구성 모듈형 (`nvim/lazy-lock.json`으로 플러그인 커밋 고정)
-- **검증 환경**: Neovim `0.12.x` (`vim.lsp.config` / `vim.lsp.enable` 네이티브 API 기반)
+- **검증 환경**: Neovim `0.12+` (`0.13.0` 검증, `vim.lsp.config` / `vim.lsp.enable` 네이티브 API 기반)
 
 ---
 
@@ -26,7 +26,7 @@ cd ~/Developer/Settings/nvim
 ```
 
 `./install.sh`는 **멱등성(idempotent)**을 보장하므로 몇 번을 다시 실행해도 안전합니다.
-1. `Brewfile` 기반으로 누락된 CLI 도구(`neovim`, `git`, `ripgrep`, `fd`, `fzf`, `lazygit`, `tree-sitter-cli`) 및 `JetBrainsMono Nerd Font` 설치
+1. `Brewfile` 기반으로 누락된 CLI 도구(`neovim`, `git`, `ripgrep`, `fd`, `fzf`, `lazygit`, `tree-sitter-cli`, `im-select`) 및 `JetBrainsMono Nerd Font` 설치
 2. 기존 `~/.config/nvim`이 있으면 `~/.config/nvim.backup.<타임스탬프>`로 안전 백업 후 `~/.config/nvim -> <현재폴더>/nvim` 심볼릭 링크 연결
 3. `nvim/lazy-lock.json`을 기준으로 동일한 플러그인 버전 복원(`Lazy! restore`) 및 Mason 도구 자동 설치
 4. `./scripts/doctor.sh`로 설치 상태 및 Neovim 헤드리스 기동 오류 검증
@@ -68,6 +68,7 @@ cd ~/Developer/Settings/nvim
 .
 ├── README.md                  # 영문 설치·재현 가이드 및 단축키 문서
 ├── README.ko.md               # 한국어 설치·재현 가이드 및 단축키 문서
+├── IDE_GUIDE.md               # IDE 실전 사용 가이드 및 전체 플러그인 매뉴얼
 ├── Brewfile                   # macOS 필수 CLI 도구 및 Nerd Font 선언
 ├── install.sh                 # 멱등성 보장 원클릭 설치/재설치 스크립트
 ├── scripts/
@@ -83,13 +84,15 @@ cd ~/Developer/Settings/nvim
         │   ├── autocmds.lua   # 파일타입별 들여쓰기 등 오토커맨드
         │   └── lazy.lua       # lazy.nvim 부트스트랩
         └── plugins/
-            ├── ui.lua         # Catppuccin, Lualine, Bufferline, Dropbar, Snacks, Which-Key
-            ├── editor.lua     # Neo-tree, Telescope, Trouble, Todo, Autopairs, Surround
+            ├── ui.lua         # Catppuccin, Lualine, Bufferline, Dropbar, Snacks, Smear-Cursor, Which-Key
+            ├── editor.lua     # Neo-tree, Telescope, Trouble, Todo, Flash, Visual-Multi, Surround, Autopairs, im-select
             ├── treesitter.lua # nvim-treesitter (main), autotag
             ├── git.lua        # Gitsigns, Diffview, Lazygit
             ├── lsp.lua        # Mason, nvim-lspconfig, tiny-code-action, inc-rename, goto-preview, lazydev
-            ├── completion.lua # blink.cmp + friendly-snippets
+            ├── completion.lua # blink.cmp (super-tab + <C-y>) + friendly-snippets
             ├── formatting.lua # conform.nvim + nvim-lint
+            ├── markdown.lua   # render-markdown.nvim + markdown-preview.nvim
+            ├── ai.lua         # instant-mate.nvim (읽기 전용 AI Q&A 사이드 패널)
             ├── dap.lua        # nvim-dap + dap-ui (JS/TS, Python, Ruby, Dart)
             └── test.lua       # neotest (Vitest/Jest, Pytest, RSpec/Minitest, Dart)
 ```
@@ -127,15 +130,20 @@ cd ~/Developer/Settings/nvim
 | `<leader>fb` / `<leader>fr` | 열린 버퍼 찾기 / 최근 파일 |
 | `<leader>fs` / `<leader>fS` | 현재 파일 심볼 / 워크스페이스 심볼 검색 |
 | `<C-h/j/k/l>` | 창 이동 |
+| `<leader>sz` | 현재 분할 창 최대화 / 복원 토글 |
 | `<S-h>` / `<S-l>` | 이전 / 다음 버퍼 |
 | `<leader>bd` / `<leader>bo` | 현재 버퍼 닫기 / 다른 버퍼 모두 닫기 |
+| `s` / `S` | 화면 내 즉시 점프 / Treesitter 노드 선택 (`flash.nvim`) |
+| `<C-n>` | 멀티커서 — 같은 단어 추가 선택 (`vim-visual-multi`) |
+| `<leader>ua` | 자동저장 ON/OFF 토글 |
 | `<C-/>` | 내장 터미널 토글 |
 
-### 코드 · LSP · 포매팅
+### 코드 · LSP · 포매팅 · Markdown
 | 단축키 | 동작 |
 |---|---|
 | `gd` / `gD` | 정의로 이동 / 선언으로 이동 |
 | `gr` / `gI` / `gy` | 참조 찾기 / 구현으로 이동 / 타입 정의 |
+| `gpd` / `gpr` / `gpi` | 정의 / 참조 / 구현 플로팅 창 미리보기 (`goto-preview`) |
 | `K` / `gK` | 호버 문서 / 시그니처 도움말 |
 | `<leader>ca` / `<leader>cr` | 코드 액션 diff 미리보기 (`tiny-code-action`) / 실시간 인라인 심볼 이름 변경 (`inc-rename`) |
 | `<leader>cf` / `<leader>uf` | 수동 포맷 / 저장 시 자동 포맷 토글 |
@@ -145,7 +153,23 @@ cd ~/Developer/Settings/nvim
 | `<leader>cs` | 심볼 아웃라인 (Trouble) |
 | `<leader>cI` / `<leader>cO` | 호출 계층 Incoming / Outgoing calls (Trouble) |
 | `<leader>;` / `[;` / `];` | 상단 Breadcrumbs 심볼 피커 / 컨텍스트 시작 / 다음 컨텍스트 (`dropbar.nvim`) |
+| `<leader>um` / `<leader>cp` | Markdown 인버퍼 렌더링 토글 / 브라우저 라이브 프리뷰 |
 | `<leader>cm` / `<leader>l` | Mason 도구 관리자 / Lazy 플러그인 관리자 |
+
+### 자동완성 (`blink.cmp`, Insert 모드)
+| 단축키 | 동작 |
+|---|---|
+| `<Tab>` / `<C-y>` | 자동완성 항목 확정 (`<Tab>`은 스니펫 다음 입력 칸 점프 겸용) |
+| `<CR>` | 항상 일반 줄바꿈 (팝업 항목 자동 확정 안 함) |
+| `<C-n>` / `<C-p>` (`↓` / `↑`) | 다음 / 이전 후보 선택 |
+| `<S-Tab>` | 스니펫 이전 입력 칸 점프 |
+| `<C-space>` / `<C-e>` | 메뉴 열기·문서 토글 / 자동완성 취소 및 닫기 |
+
+### AI · 코딩 에이전트 연동
+| 단축키 | 동작 |
+|---|---|
+| `<leader>im` / `<leader>iM` / `<leader>iq` | InstantMate AI Q&A 패널 열기·포커스 / 에이전트 선택 / 세션 닫기 (`instant-mate.nvim`) |
+| `<leader>ay` | 현재 위치 `@상대경로:줄번호` (Visual 모드: `:시작-끝`) 클립보드 복사 |
 
 ### Git
 | 단축키 | 동작 |

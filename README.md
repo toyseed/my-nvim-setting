@@ -1,13 +1,13 @@
 # Neovim IDE Setup (macOS)
 
-**English** | [한국어](README.ko.md)
+**English** | [한국어](README.ko.md) | [Full IDE Guide (KR)](IDE_GUIDE.md)
 
 A **re-runnable, reproducible** modular Neovim IDE configuration repository designed for macOS development environments.
 
 - **Target OS**: macOS (Homebrew + `Brewfile`)
 - **Supported Language Stacks**: TypeScript / JavaScript / React / Vue / Web (HTML, CSS, JSON, Tailwind), Python, Ruby, Dart (+ Lua, YAML, Markdown)
 - **Plugin Architecture**: Custom modular setup powered by `lazy.nvim` (plugin commits pinned via `nvim/lazy-lock.json`)
-- **Verified Environment**: Neovim `0.12.x` (built on the native `vim.lsp.config` / `vim.lsp.enable` API)
+- **Verified Environment**: Neovim `0.12+` (verified on `0.13.0`, built on the native `vim.lsp.config` / `vim.lsp.enable` API)
 
 ---
 
@@ -26,7 +26,7 @@ cd ~/Developer/Settings/nvim
 ```
 
 `./install.sh` is **idempotent**, so it is safe to run multiple times:
-1. Installs missing CLI tools (`neovim`, `git`, `ripgrep`, `fd`, `fzf`, `lazygit`, `tree-sitter-cli`) and `JetBrainsMono Nerd Font` from `Brewfile`.
+1. Installs missing CLI tools (`neovim`, `git`, `ripgrep`, `fd`, `fzf`, `lazygit`, `tree-sitter-cli`, `im-select`) and `JetBrainsMono Nerd Font` from `Brewfile`.
 2. Safely backs up any existing `~/.config/nvim` to `~/.config/nvim.backup.<timestamp>` and symlinks `~/.config/nvim -> <repo>/nvim`.
 3. Restores exact pinned plugin versions from `nvim/lazy-lock.json` (`Lazy! restore`) and installs Mason tools and Treesitter parsers headlessly.
 4. Runs `./scripts/doctor.sh` to verify the environment, symlinks, CLI dependencies, and zero-error headless Neovim startup.
@@ -68,6 +68,7 @@ Set your terminal emulator's font (iTerm2, Ghostty, Warp, Kitty, Terminal.app, e
 .
 ├── README.md                  # Installation, reproducibility guide, and keymap reference (English)
 ├── README.ko.md               # Installation, reproducibility guide, and keymap reference (Korean)
+├── IDE_GUIDE.md               # Comprehensive hands-on IDE & plugin guide (Korean)
 ├── Brewfile                   # Required macOS CLI tools and Nerd Font declarations
 ├── install.sh                 # Idempotent one-click install/reinstall script
 ├── scripts/
@@ -83,13 +84,15 @@ Set your terminal emulator's font (iTerm2, Ghostty, Warp, Kitty, Terminal.app, e
         │   ├── autocmds.lua   # Autocommands (e.g., filetype-specific indentation)
         │   └── lazy.lua       # lazy.nvim bootstrap
         └── plugins/
-            ├── ui.lua         # Catppuccin, Lualine, Bufferline, Dropbar, Snacks, Which-Key
-            ├── editor.lua     # Neo-tree, Telescope, Trouble, Todo, Autopairs, Surround
+            ├── ui.lua         # Catppuccin, Lualine, Bufferline, Dropbar, Snacks, Smear-Cursor, Which-Key
+            ├── editor.lua     # Neo-tree, Telescope, Trouble, Todo, Flash, Visual-Multi, Surround, Autopairs, im-select
             ├── treesitter.lua # nvim-treesitter (main), autotag
             ├── git.lua        # Gitsigns, Diffview, Lazygit
             ├── lsp.lua        # Mason, nvim-lspconfig, tiny-code-action, inc-rename, goto-preview, lazydev
-            ├── completion.lua # blink.cmp + friendly-snippets
+            ├── completion.lua # blink.cmp (super-tab + <C-y>) + friendly-snippets
             ├── formatting.lua # conform.nvim + nvim-lint
+            ├── markdown.lua   # render-markdown.nvim + markdown-preview.nvim
+            ├── ai.lua         # instant-mate.nvim (ephemeral AI Q&A side panel)
             ├── dap.lua        # nvim-dap + dap-ui (JS/TS, Python, Ruby, Dart)
             └── test.lua       # neotest (Vitest/Jest, Pytest, RSpec/Minitest, Dart)
 ```
@@ -127,15 +130,20 @@ Press `Space` and pause briefly to view all available keymaps in the `which-key`
 | `<leader>fb` / `<leader>fr` | Search open buffers / Recent files |
 | `<leader>fs` / `<leader>fS` | Document symbols / Workspace symbols |
 | `<C-h/j/k/l>` | Move between windows |
+| `<leader>sz` | Toggle split zoom (maximize/restore) |
 | `<S-h>` / `<S-l>` | Previous / Next buffer |
 | `<leader>bd` / `<leader>bo` | Delete current buffer / Close all other buffers |
+| `s` / `S` | Fast label jump / Treesitter node selection (`flash.nvim`) |
+| `<C-n>` | Multi-cursor select next occurrence (`vim-visual-multi`) |
+| `<leader>ua` | Toggle auto-save |
 | `<C-/>` | Toggle built-in terminal |
 
-### Code · LSP · Formatting
+### Code · LSP · Formatting · Markdown
 | Keymap | Action |
 |---|---|
 | `gd` / `gD` | Go to definition / Go to declaration |
 | `gr` / `gI` / `gy` | Find references / Go to implementation / Type definition |
+| `gpd` / `gpr` / `gpi` | Preview definition / references / implementation in floating window (`goto-preview`) |
 | `K` / `gK` | Hover documentation / Signature help |
 | `<leader>ca` / `<leader>cr` | Code actions with diff preview (`tiny-code-action`) / Live inline rename (`inc-rename`) |
 | `<leader>cf` / `<leader>uf` | Format buffer / Toggle format-on-save |
@@ -145,7 +153,23 @@ Press `Space` and pause briefly to view all available keymaps in the `which-key`
 | `<leader>cs` | Symbol outline (Trouble) |
 | `<leader>cI` / `<leader>cO` | Incoming / Outgoing call hierarchy (Trouble) |
 | `<leader>;` / `[;` / `];` | Winbar breadcrumbs picker / Context start / Next context (`dropbar.nvim`) |
+| `<leader>um` / `<leader>cp` | Toggle in-buffer Markdown rendering / Live browser Markdown preview |
 | `<leader>cm` / `<leader>l` | Open Mason / Open Lazy plugin manager |
+
+### Completion (`blink.cmp`, Insert mode)
+| Keymap | Action |
+|---|---|
+| `<Tab>` / `<C-y>` | Accept completion item (`<Tab>` also jumps forward in snippets) |
+| `<CR>` | Always insert newline (never accepts popup automatically) |
+| `<C-n>` / `<C-p>` (`↓` / `↑`) | Next / Previous completion item |
+| `<S-Tab>` | Jump backward in snippets |
+| `<C-space>` / `<C-e>` | Open menu or toggle docs / Cancel and close menu |
+
+### AI & Coding Agent
+| Keymap | Action |
+|---|---|
+| `<leader>im` / `<leader>iM` / `<leader>iq` | Open/focus InstantMate Q&A panel / Select agent / Close session (`instant-mate.nvim`) |
+| `<leader>ay` | Copy `@relative/path:line` (or `:start-end` in visual mode) to clipboard |
 
 ### Git
 | Keymap | Action |
