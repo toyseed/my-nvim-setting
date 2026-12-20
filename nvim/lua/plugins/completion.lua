@@ -7,6 +7,9 @@ return {
       "rafamadriz/friendly-snippets",
     },
     opts = {
+      enabled = function()
+        return not vim.tbl_contains({ "dropbar_menu_fzf" }, vim.bo.filetype)
+      end,
       keymap = {
         preset = "super-tab",
         ["<C-y>"] = { "select_and_accept", "fallback" },
