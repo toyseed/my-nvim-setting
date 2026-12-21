@@ -398,6 +398,7 @@ VS Code와 같은 브레이크포인트·스텝 실행·변수 감시·인라인
 | `<leader>iq` | Normal | InstantMate 세션 닫기 |
 | `gf` / `gF` / `<CR>` | InstantMate 응답창 | 답변 내 `파일:라인`·마크다운 파일 링크를 좌측 에디터 창에서 바로 열기 |
 | `gy` / `gm` | InstantMate 패널 | 커서 위치 코드 블록 클립보드 복사(`gy`) / 통합 Agent·Model·Effort 선택 팝업(`gm`) |
+| `:InstantMateToggleNumber` | 명령어 | InstantMate 응답창 줄번호 표시 토글 *(기본 표시)* |
 | `<leader>ay` | Normal / Visual | 외부 코딩 에이전트용 `@상대경로:줄번호` (Visual 모드: `@상대경로:시작-끝`) 클립보드 복사 |
 
 ---
