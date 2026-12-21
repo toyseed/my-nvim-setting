@@ -107,7 +107,41 @@ return {
   {
     "folke/trouble.nvim",
     cmd = "Trouble",
-    opts = {},
+    opts = {
+      modes = {
+        symbols = {
+          keys = {
+            a = {
+              action = function(view)
+                if view.state.all_symbols then
+                  for idx, section in ipairs(view.sections) do
+                    section.section.filter = view.state.saved_symbol_filters[idx]
+                  end
+                  view.state.all_symbols = false
+                  view:filter(function()
+                    return true
+                  end, { id = "all_symbols", del = true })
+                else
+                  view.state.saved_symbol_filters = {}
+                  for idx, section in ipairs(view.sections) do
+                    view.state.saved_symbol_filters[idx] = section.section.filter
+                    section.section.filter = { ["not"] = { ft = "lua", kind = "Package" } }
+                  end
+                  view.state.all_symbols = true
+                  view:filter(function()
+                    return true
+                  end, {
+                    id = "all_symbols",
+                    template = "{hl:Title}Filter:{hl} All symbols (incl. vars/consts)",
+                  })
+                end
+              end,
+              desc = "Toggle all symbols (incl. constants & variables)",
+            },
+          },
+        },
+      },
+    },
     keys = {
       { "<leader>xx", "<cmd>Trouble diagnostics toggle<CR>", desc = "Workspace diagnostics (Trouble)" },
       { "<leader>xX", "<cmd>Trouble diagnostics toggle filter.buf=0<CR>", desc = "Buffer diagnostics (Trouble)" },

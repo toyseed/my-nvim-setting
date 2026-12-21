@@ -263,7 +263,7 @@ VS Code 스타일의 좌측 사이드바 파일 트리입니다. 현재 편집 �
 |---|---|
 | `<leader>xx` | **프로젝트 전체 에러/경고 패널** 토글 |
 | `<leader>xX` | **현재 파일 에러/경고 패널** 토글 |
-| `<leader>cs` | **현재 파일 심볼 아웃라인** (함수/클래스/메서드 트리) 토글 |
+| `<leader>cs` | **현재 파일 심볼 아웃라인** (함수/클래스/메서드 트리) 토글 — 아웃라인 창 안에서 **`a`**로 상수·변수 포함 전체 심볼 토글 |
 | `<leader>cI` / `<leader>cO` | **Call Hierarchy** — 현재 함수를 호출하는 곳(Incoming) / 현재 함수가 호출하는 곳(Outgoing) 트리 토글 |
 | `<leader>xq` | Quickfix 목록 패널 토글 |
 | `<leader>xt` / `<leader>ft` | `TODO` / `FIXME` / `HACK` / `NOTE` 주석 목록 (Trouble / Telescope) |
